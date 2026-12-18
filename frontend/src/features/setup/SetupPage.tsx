@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bike, Dumbbell, Footprints, Mountain, PersonStanding, Sparkles, type LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { AmbientVideo } from '../../components/AmbientVideo';
 import { Avatar } from '../../components/Avatar';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
@@ -50,7 +51,13 @@ export function SetupPage() {
 
   return (
     <div className="aurora-sky min-h-screen px-5 py-10 sm:py-14">
-      <div className="mx-auto max-w-2xl space-y-8 rise-in">
+      <AmbientVideo
+        src="/video/snowfall-conifers.mp4"
+        poster="/video/snowfall-conifers.webp"
+        tone="aurora"
+        placement="fixed"
+      />
+      <div className="relative z-10 mx-auto max-w-2xl space-y-8 rise-in">
         <div className="space-y-4 text-center">
           <div className="flex justify-center">
             <IconTile icon={Sparkles} tone="ember" size="lg" className="glow-ember" />

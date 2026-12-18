@@ -14,6 +14,7 @@ import {
   Tent,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { AmbientVideo } from '../../components/AmbientVideo';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -56,6 +57,7 @@ export function SettlementPage() {
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<Notice | null>(null);
   const inventory = snapshot.data?.inventory;
+  const villageLit = (snapshot.data?.structures ?? []).some((item) => item.stage > 0);
 
   const restore = useMutation({
     mutationFn: ({ structureId, expectedStage }: RestoreArgs) => Api.restore(structureId, expectedStage),
@@ -82,11 +84,28 @@ export function SettlementPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Emberforge Village"
-        title="Settlement"
-        description="Gathered supplies become light and shelter."
-      />
+      <Card className="relative min-h-[15rem] overflow-hidden rise-in">
+        <AmbientVideo
+          src="/video/winter-cabin.mp4"
+          poster="/video/winter-cabin.webp"
+          tone={villageLit ? 'ember' : 'cold'}
+        />
+        <div className="relative z-10">
+          <PageHeader
+            eyebrow="Emberforge Village"
+            title="Settlement"
+            description="Gathered supplies become light and shelter."
+            actions={
+              <Badge tone={villageLit ? 'ember' : 'frost'}>
+                {villageLit ? 'The hearth is waking' : 'The frost still holds'}
+              </Badge>
+            }
+          />
+          <p className="mt-5 max-w-2xl font-display text-xl leading-snug text-frost-100/85 italic">
+            Every restored hearth turns the long winter toward ember.
+          </p>
+        </div>
+      </Card>
 
       {inventory && (
         <Card className="flex flex-wrap items-center gap-3 rise-in">

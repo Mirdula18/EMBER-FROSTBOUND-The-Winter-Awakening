@@ -9,7 +9,7 @@
 | Lighting | Flat, no glow | Soft radial glow, window lights |
 | Motion | Heavy snowfall | Light snowfall, chimney smoke |
 
-Typography: **Fraunces** (display, editorial winter serif) + **DM Sans** (body). Corners `rounded-2xl`/`1.5rem` panels. Soft shadows, aurora/frost tints, warm ember accents. Icons: one consistent set (Lucide via `lucide-react`) + custom resource icons. Emoji are reserved for game art; UI chrome always uses icons.
+Typography: **Cormorant Garamond** (display, high-contrast winter serif) + **Manrope** (body, crisp geometric sans). Corners `rounded-2xl`/`1.5rem` panels. Soft shadows, aurora/frost tints, warm ember accents. Icons: one consistent set (Lucide via `lucide-react`) + custom resource icons. Emoji are reserved for game art; UI chrome always uses icons.
 
 ## 2. Asset list (MVP)
 
@@ -27,6 +27,8 @@ Typography: **Fraunces** (display, editorial winter serif) + **DM Sans** (body).
 | `regions/{frostwood,blizzard-peaks,crystal-lake,aurora-sanctuary,emberforge}.png` | Map tiles | 512×320 | Should |
 | Phaser sprites | See `07-MINIGAME-PHASER §8` | — | Must (shapes fallback) |
 | `audio/{music-hub,music-trail}.ogg`, `audio/sfx-*.ogg` | Sound | < 500 KB each | Should |
+
+Ambient footage derivatives live in `frontend/public/video/` (not `assets/game/`): `snowfall-conifers`, `frostwood-forest`, `winter-cabin`, and `blizzard-ridge`, each as a muted 5 s MP4 plus a WebP poster. They are decorative only and are recorded in `assets/CREDITS.md`. Do not hotlink Pixabay at runtime.
 
 All images: **WebP** or optimised PNG, < 300 KB each. Run through `squoosh`/`sharp`.
 
@@ -71,5 +73,7 @@ Generate textures at runtime with `Graphics.generateTexture()` (see `07 §8`). S
 
 ## 6. Motion
 - Framer Motion is **not** in the stack; use Tailwind `transition` + a few CSS keyframes (`snowfall`, `pop`, `glow`, `thaw`). Respect `prefers-reduced-motion`.
+- Ambient video is a decorative layer behind high-emotion screens only (landing, auth/setup, expedition brief, settlement hero). It is muted, has no audio or controls, and rests before 5 s so no pause control is required.
+- `AmbientVideo` skips playback for reduced motion, compact viewports, and Save-Data; it pauses when off-screen or when the tab is hidden. The Phaser play screen never uses background video.
 - Reward toast: number count-up 600 ms, resource pill `pop` scale 1 → 1.2 → 1.
 - Creature reveal: silhouette → flash → full colour with sparkle burst, 1.2 s.

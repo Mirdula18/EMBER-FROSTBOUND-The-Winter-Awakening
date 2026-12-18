@@ -60,16 +60,16 @@ totals, stages, or reward amounts.
   --color-aurora-300:#bff3e6;
   --color-locked:    #6f8298;
 
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-body: "Manrope", "DM Sans", system-ui, sans-serif;
 }
 
 html, body, #root { height: 100%; }
 body { @apply bg-night-950 text-frost-100 font-body antialiased; }
 ```
-Load DM Sans + Fraunces from Google Fonts in `index.html` (or self-host). Contrast: text-frost-100 on night-950/frost-900 passes WCAG AA.
+Load Manrope + Cormorant Garamond from Google Fonts in `index.html` (or self-host). Contrast: text-frost-100 on night-950/frost-900 passes WCAG AA.
 
-Shared UI primitives live in `src/components/`: `Button`, `Card`, `Badge`, `PageHeader`, `SectionHeading`, `IconTile`, `ResourcePill`, `XPBar`, `EmptyState`, `RewardCelebration`, and `AppLayout`. Screens should compose these instead of inventing one-off surfaces. UI icons come from `lucide-react`; emoji are reserved for game art (companions, creatures, rewards).
+Shared UI primitives live in `src/components/`: `Button`, `Card`, `Badge`, `PageHeader`, `SectionHeading`, `IconTile`, `ResourcePill`, `XPBar`, `EmptyState`, `RewardCelebration`, `AmbientVideo`, and `AppLayout`. Screens should compose these instead of inventing one-off surfaces. `AmbientVideo` is decorative only; it never carries game state and is not used on the Phaser play screen. UI icons come from `lucide-react`; emoji are reserved for game art (companions, creatures, rewards).
 
 ## 3. App bootstrap
 
@@ -171,7 +171,7 @@ Lazy-load the game engine inside the play screen (`PhaserGame`) so Phaser is not
 ## 5. Layout
 - **Desktop:** left sidebar nav (Dashboard, Log Activity, Map, Game Hub, Creatures, Settlement, Profile) + top bar with level badge, XP bar, resource pills.
 - **Mobile (< 768px):** top bar compact; bottom tab bar with 5 items (Home, Log, Map, Hub, Village); Creatures & Profile from avatar menu.
-- Background: `bg-night-950` with a subtle CSS snowfall layer (`<Snowfall />`, pure CSS keyframes, 40 flakes, `prefers-reduced-motion` → off).
+- Background: `bg-night-950` with the ambient `.aurora-sky` gradients/CSS snowfall layer (`prefers-reduced-motion` → off). A muted WebP poster is used on the app shell; decorative video is limited to landing/auth/setup and contained hero cards (expedition/settlement).
 
 ## 6. Screens — contents & acceptance
 

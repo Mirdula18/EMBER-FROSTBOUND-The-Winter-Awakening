@@ -56,6 +56,7 @@ function navClass({ isActive }: { isActive: boolean }): string {
 export function AppLayout() {
   return (
     <div className="aurora-sky min-h-screen text-frost-100">
+      <div className="app-atmosphere" aria-hidden="true" />
       <header className="sticky top-0 z-40 border-b border-frost-400/10 bg-night-950/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link to="/" className="group flex items-center gap-3" aria-label="EMBER FROSTBOUND home">
@@ -88,7 +89,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <div className="lg:grid lg:grid-cols-[228px_minmax(0,1fr)] lg:gap-8">
           <aside className="hidden lg:block">
             <nav className="panel-plain sticky top-24 space-y-6 p-3" aria-label="Main navigation">

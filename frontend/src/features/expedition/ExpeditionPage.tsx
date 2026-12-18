@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AmbientVideo } from '../../components/AmbientVideo';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -91,79 +92,86 @@ export function ExpeditionPage() {
         Game hub
       </Link>
 
-      <Card className="relative overflow-hidden rise-in">
-        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-ember-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-aurora-400/10 blur-3xl" />
-        <PageHeader
-          eyebrow="Expedition brief"
-          title={mission.title}
-          description={`${mission.genre} · Recommended level ${mission.recommendedLevel} · ${region?.name ?? mission.region}`}
-          actions={
-            <>
-              {completed ? (
-                <Badge tone="aurora">
-                  <Flag size={12} aria-hidden="true" />
-                  Cleared {missionState?.clears}
-                </Badge>
-              ) : null}
-              {!completed && ready ? (
-                <Badge tone="ember">
-                  <Sparkles size={12} aria-hidden="true" />
-                  Ready to explore
-                </Badge>
-              ) : null}
-              {locked ? (
-                <Badge tone="locked">
-                  <LockKeyhole size={12} aria-hidden="true" />
-                  Not available
-                </Badge>
-              ) : null}
-            </>
-          }
+      <Card className="relative min-h-[26rem] overflow-hidden rise-in">
+        <AmbientVideo
+          src={missionId === 'sleigh-rush' ? '/video/blizzard-ridge.mp4' : '/video/frostwood-forest.mp4'}
+          poster={missionId === 'sleigh-rush' ? '/video/blizzard-ridge.webp' : '/video/frostwood-forest.webp'}
+          tone={missionId === 'sleigh-rush' ? 'storm' : 'aurora'}
         />
-        <p className="relative mt-6 max-w-2xl text-[15px] text-frost-100/75">{mission.pitch}</p>
+        <div className="relative z-10">
+          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-ember-500/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-aurora-400/10 blur-3xl" />
+          <PageHeader
+            eyebrow="Expedition brief"
+            title={mission.title}
+            description={`${mission.genre} · Recommended level ${mission.recommendedLevel} · ${region?.name ?? mission.region}`}
+            actions={
+              <>
+                {completed ? (
+                  <Badge tone="aurora">
+                    <Flag size={12} aria-hidden="true" />
+                    Cleared {missionState?.clears}
+                  </Badge>
+                ) : null}
+                {!completed && ready ? (
+                  <Badge tone="ember">
+                    <Sparkles size={12} aria-hidden="true" />
+                    Ready to explore
+                  </Badge>
+                ) : null}
+                {locked ? (
+                  <Badge tone="locked">
+                    <LockKeyhole size={12} aria-hidden="true" />
+                    Not available
+                  </Badge>
+                ) : null}
+              </>
+            }
+          />
+          <p className="relative mt-6 max-w-2xl text-[15px] text-frost-100/75">{mission.pitch}</p>
 
-        <div className="soft-divider relative my-6" />
+          <div className="soft-divider relative my-6" />
 
-        <SectionHeading title="What awaits" hint="A gentle trail, paced by you." />
-        <div className="relative mt-4 grid gap-3 sm:grid-cols-3">
-          {brief.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="panel-plain flex gap-3 p-4">
-              <IconTile icon={Icon} tone="ember" size="sm" className="shrink-0" />
-              <div>
-                <p className="font-display text-sm font-semibold text-snow">{title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-frost-100/60">{description}</p>
+          <SectionHeading title="What awaits" hint="A gentle trail, paced by you." />
+          <div className="relative mt-4 grid gap-3 sm:grid-cols-3">
+            {brief.map(({ icon: Icon, title, description }) => (
+              <div key={title} className="panel-plain flex gap-3 p-4">
+                <IconTile icon={Icon} tone="ember" size="sm" className="shrink-0" />
+                <div>
+                  <p className="font-display text-sm font-semibold text-snow">{title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-frost-100/60">{description}</p>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
-        <div className="relative mt-6 flex flex-wrap items-center gap-3">
-          {ready && (
-            <Button
-              className="px-6 py-3 text-base"
-              disabled={start.isPending}
-              onClick={() => start.mutate(mission.id as MissionId)}
-            >
-              <MountainSnow size={18} aria-hidden="true" />
-              {start.isPending ? 'Preparing trail…' : completed ? 'Play again' : 'Start expedition'}
-            </Button>
-          )}
-          {locked && (
-            <p className="panel-plain inline-flex items-center gap-2 px-4 py-3 text-sm text-ember-300">
-              <LockKeyhole size={15} className="shrink-0" aria-hidden="true" />
-              {missionState?.status === 'LOCKED' || regionState?.status === 'LOCKED'
-                ? regionState?.lockedReason ?? 'Log any activity to open this trail.'
-                : 'This adventure is coming soon. No play button yet.'}
-            </p>
-          )}
-          {!ready && !locked && (
-            <p className="inline-flex items-center gap-2 text-sm text-frost-100/60">
-              <Clock3 size={15} aria-hidden="true" />
-              Preparing this trail…
-            </p>
-          )}
-          {start.isError && <p className="text-sm text-ember-400">{apiErrorMessage(start.error)}</p>}
+          <div className="relative mt-6 flex flex-wrap items-center gap-3">
+            {ready && (
+              <Button
+                className="px-6 py-3 text-base"
+                disabled={start.isPending}
+                onClick={() => start.mutate(mission.id as MissionId)}
+              >
+                <MountainSnow size={18} aria-hidden="true" />
+                {start.isPending ? 'Preparing trail…' : completed ? 'Play again' : 'Start expedition'}
+              </Button>
+            )}
+            {locked && (
+              <p className="panel-plain inline-flex items-center gap-2 px-4 py-3 text-sm text-ember-300">
+                <LockKeyhole size={15} className="shrink-0" aria-hidden="true" />
+                {missionState?.status === 'LOCKED' || regionState?.status === 'LOCKED'
+                  ? regionState?.lockedReason ?? 'Log any activity to open this trail.'
+                  : 'This adventure is coming soon. No play button yet.'}
+              </p>
+            )}
+            {!ready && !locked && (
+              <p className="inline-flex items-center gap-2 text-sm text-frost-100/60">
+                <Clock3 size={15} aria-hidden="true" />
+                Preparing this trail…
+              </p>
+            )}
+            {start.isError && <p className="text-sm text-ember-400">{apiErrorMessage(start.error)}</p>}
+          </div>
         </div>
       </Card>
 

@@ -18,8 +18,8 @@
   --color-aurora-300: #bff3e6;
   --color-locked: #6f8298;
 
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-body: "Manrope", "DM Sans", system-ui, sans-serif;
 }
 
 @layer base {
@@ -45,11 +45,11 @@
 
   h1, h2, h3 {
     @apply font-display text-snow;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.015em;
   }
 
   p {
-    @apply leading-relaxed;
+    @apply leading-[1.75];
   }
 
   input, button, textarea, select {
@@ -62,9 +62,9 @@
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 55% 32% at 14% -8%, rgba(143, 228, 206, 0.16), transparent 72%),
-    radial-gradient(ellipse 48% 30% at 88% 0%, rgba(127, 197, 234, 0.14), transparent 72%),
-    radial-gradient(ellipse 80% 45% at 50% 108%, rgba(217, 121, 67, 0.09), transparent 70%),
+    radial-gradient(ellipse 62% 38% at 8% -10%, rgba(143, 228, 206, 0.2), transparent 70%),
+    radial-gradient(ellipse 56% 34% at 92% -4%, rgba(127, 197, 234, 0.18), transparent 72%),
+    radial-gradient(ellipse 76% 42% at 52% 110%, rgba(217, 121, 67, 0.12), transparent 70%),
     linear-gradient(180deg, #07101d 0%, #0c1728 46%, #07101d 100%);
 }
 
@@ -106,14 +106,74 @@
   }
 }
 
+/* Decorative footage sits behind content and never gates gameplay or state. */
+.ambient-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ambient-layer[data-fixed="true"] {
+  position: fixed;
+  border-radius: 0;
+}
+
+.ambient-layer video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: scale(1.04);
+}
+
+.ambient-layer__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(7, 16, 29, 0.5) 0%, rgba(7, 16, 29, 0.82) 62%, rgba(7, 16, 29, 0.96) 100%),
+    radial-gradient(ellipse 70% 55% at 50% 10%, rgba(127, 197, 234, 0.12), transparent 75%);
+}
+
+.ambient-layer[data-tone="aurora"] video {
+  filter: brightness(0.62) saturate(0.72) hue-rotate(158deg) contrast(1.05);
+}
+
+.ambient-layer[data-tone="ember"] video {
+  filter: brightness(0.68) saturate(0.85) sepia(0.14) hue-rotate(320deg) contrast(1.04);
+}
+
+.ambient-layer[data-tone="storm"] video {
+  filter: brightness(0.58) saturate(0.58) hue-rotate(196deg) contrast(1.12);
+}
+
+.ambient-layer[data-tone="cold"] video {
+  filter: brightness(0.64) saturate(0.66) hue-rotate(186deg) contrast(1.06);
+}
+
+.app-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("/video/snowfall-conifers.webp");
+  background-size: cover;
+  background-position: center 42%;
+  opacity: 0.11;
+  filter: blur(2px) saturate(0.55) hue-rotate(185deg);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+}
+
 @layer components {
   .panel {
     position: relative;
     border-radius: 1.5rem;
     border: 1px solid rgba(160, 205, 232, 0.13);
     background:
-      linear-gradient(145deg, rgba(18, 51, 83, 0.72), rgba(12, 23, 40, 0.88) 58%),
-      rgba(12, 23, 40, 0.7);
+      linear-gradient(145deg, rgba(18, 51, 83, 0.82), rgba(12, 23, 40, 0.93) 58%),
+      rgba(12, 23, 40, 0.82);
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.04) inset,
       0 24px 60px -32px rgba(0, 0, 0, 0.85);
@@ -132,19 +192,19 @@
   .panel-plain {
     border-radius: 1.25rem;
     border: 1px solid rgba(160, 205, 232, 0.1);
-    background: rgba(7, 16, 29, 0.46);
+    background: rgba(7, 16, 29, 0.58);
   }
 
   .eyebrow {
-    @apply text-[11px] font-semibold tracking-[0.22em] text-frost-400 uppercase;
+    @apply text-[10px] font-bold tracking-[0.28em] text-frost-400 uppercase;
   }
 
   .page-title {
-    @apply font-display text-4xl leading-tight font-semibold text-snow sm:text-[2.75rem];
+    @apply font-display text-[2.6rem] leading-[1.02] font-semibold text-snow sm:text-[3.4rem];
   }
 
   .section-title {
-    @apply font-display text-xl font-semibold text-snow;
+    @apply font-display text-2xl font-semibold text-snow;
   }
 
   .field {

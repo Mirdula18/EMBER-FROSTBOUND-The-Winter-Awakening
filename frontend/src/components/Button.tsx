@@ -20,7 +20,7 @@ export function Button({ variant = 'primary', className, type = 'button', ...pro
     <button
       type={type}
       className={clsx(
-        'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold tracking-[-0.01em] transition-all duration-200 active:translate-y-0 disabled:pointer-events-none disabled:opacity-45',
+        'inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold tracking-[0.01em] transition-all duration-200 active:translate-y-0 disabled:pointer-events-none disabled:opacity-45',
         VARIANT_CLASSES[variant],
         className,
       )}

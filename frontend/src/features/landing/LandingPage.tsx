@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Compass, Footprints, Shield, Sparkles } from 'lucide-react';
+import { AmbientVideo } from '../../components/AmbientVideo';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -29,7 +30,13 @@ const FEATURES = [
 export function LandingPage() {
   return (
     <div className="aurora-sky min-h-screen overflow-hidden">
-      <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center px-6 py-16 sm:px-10 lg:py-20">
+      <AmbientVideo
+        src="/video/snowfall-conifers.mp4"
+        poster="/video/snowfall-conifers.webp"
+        tone="cold"
+        placement="fixed"
+      />
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center px-6 py-16 sm:px-10 lg:py-20">
         <div className="grid items-end gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <div className="rise-in space-y-7">
             <div className="inline-flex items-center gap-3">
@@ -41,11 +48,11 @@ export function LandingPage() {
 
             <div className="space-y-4">
               <p className="eyebrow">A winter adventure, moved by you</p>
-              <h1 className="font-display text-5xl font-semibold tracking-[-0.03em] text-snow uppercase leading-[0.95] sm:text-6xl lg:text-7xl">
+              <h1 className="font-display text-6xl leading-[0.88] font-semibold tracking-[-0.02em] text-snow uppercase sm:text-7xl lg:text-[5.5rem]">
                 Ember:
-                <span className="mt-2 block text-ember-400 text-glow">Frostbound</span>
+                <span className="mt-3 block text-ember-400 text-glow">Frostbound</span>
               </h1>
-              <p className="max-w-xl font-display text-2xl leading-snug text-frost-100/80 sm:text-3xl">
+              <p className="max-w-xl font-display text-3xl leading-tight font-medium text-frost-100/85 italic sm:text-4xl">
                 The Winter Awakening
               </p>
             </div>

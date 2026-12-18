@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { signIn, signUp } from 'aws-amplify/auth';
 import { Lock, Mail, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { AmbientVideo } from '../../components/AmbientVideo';
 import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -48,7 +49,13 @@ export function AuthPage() {
 
   return (
     <div className="aurora-sky flex min-h-screen items-center justify-center px-5 py-12">
-      <div className="w-full max-w-md space-y-6 rise-in">
+      <AmbientVideo
+        src="/video/snowfall-conifers.mp4"
+        poster="/video/snowfall-conifers.webp"
+        tone="cold"
+        placement="fixed"
+      />
+      <div className="relative z-10 w-full max-w-md space-y-6 rise-in">
         <div className="space-y-4 text-center">
           <div className="flex justify-center">
             <IconTile icon={Sparkles} tone="aurora" size="lg" className="glow-aurora" />
