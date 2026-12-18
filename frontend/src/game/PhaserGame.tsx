@@ -1,0 +1,47 @@
+import { useEffect, useRef } from 'react';
+import Phaser from 'phaser';
+import { EventBus } from './EventBus';
+import { makeGameConfig } from './config';
+import type { RunStats } from './types';
+
+export function PhaserGame({
+  runId,
+  onFinished,
+}: {
+  runId: string;
+  onFinished: (stats: RunStats) => void;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const onFinishedRef = useRef(onFinished);
+
+  useEffect(() => {
+    onFinishedRef.current = onFinished;
+  }, [onFinished]);
+
+  useEffect(() => {
+    if (!host.current) return undefined;
+
+    const handler = (stats: RunStats) => onFinishedRef.current(stats);
+    EventBus.on('run-finished', handler);
+    const game = new Phaser.Game(makeGameConfig(host.current));
+    game.registry.set('runId', runId);
+    if (import.meta.env.DEV) {
+      // DECISION: expose the live game only in dev so the trail can be QA'd without a full playthrough.
+      (window as unknown as { __emberGame?: Phaser.Game }).__emberGame = game;
+    }
+
+    return () => {
+      EventBus.off('run-finished', handler);
+      if (import.meta.env.DEV) delete (window as unknown as { __emberGame?: Phaser.Game }).__emberGame;
+      game.destroy(true);
+    };
+  }, [runId]);
+
+  return (
+    <div
+      ref={host}
+      className="relative mx-auto aspect-video w-full max-w-[960px] overflow-hidden rounded-2xl bg-night-950 shadow-2xl shadow-night-950/60 ring-1 ring-frost-400/20"
+      aria-label="Frozen North Rescue Trail game"
+    />
+  );
+}

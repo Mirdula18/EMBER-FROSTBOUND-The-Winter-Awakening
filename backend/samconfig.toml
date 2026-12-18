@@ -1,0 +1,15 @@
+version = 0.1
+
+[dev.deploy.parameters]
+stack_name = "ember-frostbound-dev"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "Stage=dev AllowedOrigins=http://localhost:5173"
+confirm_changeset = false
+
+[demo.deploy.parameters]
+stack_name = "ember-frostbound-demo"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "Stage=demo AllowedOrigins=http://localhost:5173"
+confirm_changeset = true

@@ -9,7 +9,7 @@
 | Lighting | Flat, no glow | Soft radial glow, window lights |
 | Motion | Heavy snowfall | Light snowfall, chimney smoke |
 
-Typography: **Fredoka** (display, rounded, friendly) + **Nunito** (body). Corners `rounded-2xl`. Soft shadows. Icons: one consistent set (e.g. Lucide via `lucide-react`) + custom resource icons.
+Typography: **Fraunces** (display, editorial winter serif) + **DM Sans** (body). Corners `rounded-2xl`/`1.5rem` panels. Soft shadows, aurora/frost tints, warm ember accents. Icons: one consistent set (Lucide via `lucide-react`) + custom resource icons. Emoji are reserved for game art; UI chrome always uses icons.
 
 ## 2. Asset list (MVP)
 

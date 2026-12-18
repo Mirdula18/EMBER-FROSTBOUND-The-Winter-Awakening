@@ -135,7 +135,7 @@ If `this.sys.game.device.input.touch`: render 3 semi-transparent buttons (◀ �
 
 ## 9. Testing the game
 - Debug: `physics.arcade.debug = import.meta.env.DEV && location.search.includes('debug')`.
-- Dev shortcut (dev builds only): press `F9` to teleport to the goal — speeds up integration testing. **Remove or guard with `import.meta.env.DEV`.** (The server still enforces ≥ 25 s elapsed.)
+- Dev shortcut (dev builds only): press `G` to teleport to the goal — speeds up integration testing. It is guarded by `import.meta.env.DEV`. (The server still enforces ≥ 25 s elapsed.)
 - Must hold 60 FPS on a mid laptop in Chrome; keep physics bodies < 150.
 
 ## 10. Definition of done

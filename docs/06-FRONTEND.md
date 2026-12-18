@@ -24,38 +24,52 @@ export default defineConfig({
 `.env.example`
 ```
 VITE_API_URL=
+VITE_USE_MOCKS=0
 VITE_AWS_REGION=
 VITE_USER_POOL_ID=
 VITE_USER_POOL_CLIENT_ID=
 VITE_ASSET_BASE_URL=/
 ```
 
+`VITE_USE_MOCKS=1`, or dev with an empty `VITE_API_URL`, enables the local
+`localStorage` mock in `src/lib/mock.ts`. It implements the same client API for
+the full A1–A13 demo (activity → unlock → Rescue Trail → Snowfox → restore →
+refresh) so the UI can be reviewed before the backend is deployed. Deployed
+bundles always call the real API; the client still never sends XP, resource
+totals, stages, or reward amounts.
+
 ## 2. Theme (`src/index.css`, Tailwind v4)
 ```css
 @import "tailwindcss";
 
 @theme {
-  --color-night-950: #0b1220;   /* page background */
-  --color-night-900: #111a2e;
-  --color-frost-900: #16324f;   /* cards */
-  --color-frost-700: #1f4e79;
-  --color-frost-400: #6fb3e0;   /* accents, links */
-  --color-frost-100: #e6f2fb;   /* primary text */
+  --color-night-950: #07101d;   /* page background */
+  --color-night-900: #0c1728;
+  --color-night-800: #12233a;
+  --color-frost-900: #123653;   /* cards */
+  --color-frost-700: #1d5b85;
+  --color-frost-400: #7fc5ea;   /* accents, links */
+  --color-frost-200: #bcdff2;
+  --color-frost-100: #e8f3fb;   /* primary text */
   --color-snow:      #f8fbff;
-  --color-ember-500: #e8863a;   /* warmth, CTA, restored */
-  --color-ember-400: #f4a259;
-  --color-pine-600:  #3f7d5f;   /* success */
-  --color-aurora-400:#8be0c8;   /* creatures, magic */
-  --color-locked:    #5b6b80;
+  --color-ember-500: #d97943;   /* warmth, CTA, restored */
+  --color-ember-400: #f2a66a;
+  --color-ember-300: #ffd3ad;
+  --color-pine-600:  #4d9b78;   /* success */
+  --color-aurora-400:#8fe4ce;   /* creatures, magic */
+  --color-aurora-300:#bff3e6;
+  --color-locked:    #6f8298;
 
-  --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
-  --font-body: "Nunito", system-ui, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
 }
 
 html, body, #root { height: 100%; }
 body { @apply bg-night-950 text-frost-100 font-body antialiased; }
 ```
-Load Fredoka + Nunito from Google Fonts in `index.html` (or self-host). Contrast: text-frost-100 on night-950/frost-900 passes WCAG AA.
+Load DM Sans + Fraunces from Google Fonts in `index.html` (or self-host). Contrast: text-frost-100 on night-950/frost-900 passes WCAG AA.
+
+Shared UI primitives live in `src/components/`: `Button`, `Card`, `Badge`, `PageHeader`, `SectionHeading`, `IconTile`, `ResourcePill`, `XPBar`, `EmptyState`, `RewardCelebration`, and `AppLayout`. Screens should compose these instead of inventing one-off surfaces. UI icons come from `lucide-react`; emoji are reserved for game art (companions, creatures, rewards).
 
 ## 3. App bootstrap
 
@@ -152,7 +166,7 @@ export function useGameMutation<TArgs, TRes extends { snapshot: PlayerSnapshot }
 
 `RequireAuth` wrapper: uses `useAuthenticator` / `getCurrentUser()`; redirects to `/auth`. `RequirePlayer` wrapper: if snapshot query errors with `PLAYER_NOT_FOUND`, redirect to `/setup`.
 
-Lazy-load the game route: `const PlayPage = lazy(() => import('./features/expedition/PlayPage'))` so Phaser is not in the main bundle.
+Lazy-load the game engine inside the play screen (`PhaserGame`) so Phaser is not in the main bundle.
 
 ## 5. Layout
 - **Desktop:** left sidebar nav (Dashboard, Log Activity, Map, Game Hub, Creatures, Settlement, Profile) + top bar with level badge, XP bar, resource pills.

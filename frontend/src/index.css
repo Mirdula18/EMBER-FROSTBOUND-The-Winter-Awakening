@@ -1,111 +1,264 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import "tailwindcss";
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+@theme {
+  --color-night-950: #07101d;
+  --color-night-900: #0c1728;
+  --color-night-800: #12233a;
+  --color-frost-900: #123653;
+  --color-frost-700: #1d5b85;
+  --color-frost-400: #7fc5ea;
+  --color-frost-200: #bcdff2;
+  --color-frost-100: #e8f3fb;
+  --color-snow: #f8fbff;
+  --color-ember-500: #d97943;
+  --color-ember-400: #f2a66a;
+  --color-ember-300: #ffd3ad;
+  --color-pine-600: #4d9b78;
+  --color-aurora-400: #8fe4ce;
+  --color-aurora-300: #bff3e6;
+  --color-locked: #6f8298;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+}
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-night-950 text-frost-100 font-body antialiased;
+    min-height: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(143, 228, 206, 0.28);
+    color: #f8fbff;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(127, 197, 234, 0.9);
+    outline-offset: 3px;
+  }
+
+  h1, h2, h3 {
+    @apply font-display text-snow;
+    letter-spacing: -0.025em;
+  }
+
+  p {
+    @apply leading-relaxed;
+  }
+
+  input, button, textarea, select {
+    font: inherit;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+/* Ambient winter sky used behind the landing page and app shell. */
+.aurora-sky {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 55% 32% at 14% -8%, rgba(143, 228, 206, 0.16), transparent 72%),
+    radial-gradient(ellipse 48% 30% at 88% 0%, rgba(127, 197, 234, 0.14), transparent 72%),
+    radial-gradient(ellipse 80% 45% at 50% 108%, rgba(217, 121, 67, 0.09), transparent 70%),
+    linear-gradient(180deg, #07101d 0%, #0c1728 46%, #07101d 100%);
+}
+
+.aurora-sky::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.38;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 40%, transparent 45%),
+    radial-gradient(1.5px 1.5px at 34% 62%, #fff 40%, transparent 45%),
+    radial-gradient(1px 1px at 58% 28%, #fff 40%, transparent 45%),
+    radial-gradient(1.5px 1.5px at 76% 74%, #fff 40%, transparent 45%),
+    radial-gradient(1px 1px at 91% 42%, #fff 40%, transparent 45%),
+    radial-gradient(1px 1px at 22% 88%, #fff 40%, transparent 45%),
+    radial-gradient(1.5px 1.5px at 66% 92%, #fff 40%, transparent 45%);
+  background-size: 460px 460px;
+  animation: snowfall 30s linear infinite;
+}
+
+.aurora-sky::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
+
+@keyframes snowfall {
+  from {
+    background-position: 0 0, 40px 0, 90px 0, 150px 0, 210px 0, 270px 0, 330px 0;
   }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+  to {
+    background-position: 0 460px, 40px 460px, 90px 460px, 150px 460px, 210px 460px, 270px 460px, 330px 460px;
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+@layer components {
+  .panel {
+    position: relative;
+    border-radius: 1.5rem;
+    border: 1px solid rgba(160, 205, 232, 0.13);
+    background:
+      linear-gradient(145deg, rgba(18, 51, 83, 0.72), rgba(12, 23, 40, 0.88) 58%),
+      rgba(12, 23, 40, 0.7);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.04) inset,
+      0 24px 60px -32px rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(18px);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(120% 80% at 0% 0%, rgba(143, 228, 206, 0.07), transparent 55%);
+  }
+
+  .panel-plain {
+    border-radius: 1.25rem;
+    border: 1px solid rgba(160, 205, 232, 0.1);
+    background: rgba(7, 16, 29, 0.46);
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold tracking-[0.22em] text-frost-400 uppercase;
+  }
+
+  .page-title {
+    @apply font-display text-4xl leading-tight font-semibold text-snow sm:text-[2.75rem];
+  }
+
+  .section-title {
+    @apply font-display text-xl font-semibold text-snow;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-frost-400/20 bg-night-950/55 px-4 py-3 text-snow placeholder:text-frost-100/35 transition;
+  }
+
+  .field:focus {
+    @apply border-frost-400/70 ring-2 ring-frost-400/20 outline-none;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-frost-400/10 bg-night-950/45 px-3 py-1.5 text-xs font-medium text-frost-100/75;
+  }
+
+  .icon-tile {
+    @apply inline-flex items-center justify-center rounded-2xl border border-frost-400/15 bg-night-950/45 text-aurora-300;
+  }
+
+  .soft-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(160, 205, 232, 0.2), transparent);
   }
 }
-p {
-  margin: 0;
+
+.glow-ember {
+  box-shadow: 0 0 0 1px rgba(242, 166, 106, 0.28), 0 14px 36px -14px rgba(217, 121, 67, 0.6);
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.text-glow {
+  text-shadow: 0 0 28px rgba(143, 228, 206, 0.28);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.glow-aurora {
+  box-shadow: 0 0 0 1px rgba(143, 228, 206, 0.22), 0 18px 44px -20px rgba(143, 228, 206, 0.45);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise-in {
+  animation: rise-in 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.pop-in {
+  animation: pop-in 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+@keyframes ember-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.ember-pulse {
+  animation: ember-pulse 3s ease-in-out infinite;
+}
+
+/* Range control styling for the activity journal. */
+input[type="range"] {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(242, 166, 106, 0.85), rgba(127, 197, 234, 0.25));
+  appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 3px solid #07101d;
+  background: #f2a66a;
+  box-shadow: 0 0 0 1px rgba(242, 166, 106, 0.5), 0 6px 18px -6px rgba(242, 166, 106, 0.9);
+  cursor: pointer;
+  appearance: none;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 3px solid #07101d;
+  background: #f2a66a;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-sky::before,
+  .rise-in,
+  .pop-in,
+  .ember-pulse {
+    animation: none !important;
+  }
 }
