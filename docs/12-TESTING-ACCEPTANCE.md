@@ -19,15 +19,16 @@
 | A13 | Restore | Settlement → Cabin → Restore | Cabin → Repaired, timber −6, art changes |
 | A14 | Insufficient | Try Workshop with too little | Clear "need X more" message; inventory unchanged |
 | A15 | Stage conflict | Two tabs open; restore cabin in tab 1; restore in tab 2 | Tab 2 shows "village changed — refreshed", no double spend |
-| A16 | Locked previews | Open Hub and Map | 4 hub cards + 3 regions clearly "Coming soon", no Play button |
+| A16 | Locked previews | Open Hub and Map | 2 playable adventures; 3 hub cards + 3 regions clearly "Coming soon"; no Play button for locked/preview cards |
 | A17 | Auth isolation | Sign in as user B | Sees only B's data |
 | A18 | No token | `curl $API/players/me` without header | 401 |
 | A19 | Responsive | Chrome devtools 375 × 812 and 1280 × 800 | All screens usable; no horizontal scroll (game may letterbox) |
 | A20 | Return visit | (Dev) set `lastSeenAt` 3 days back in DynamoDB console → reload | Welcome-back modal, no guilt copy |
 | A21 | No decay | Wait / reload next day | Nothing lost |
 | A22 | Game cleanup | Start game → navigate to Dashboard → back to Play | Exactly one canvas; no double audio |
+| A23 | Sleigh Rush | After first Rescue Trail clear → Map → Blizzard Peaks → Sleigh Rush → Start → finish | Game loads with its own level; first clear grants timber + guild tokens, no crystal, no creature; Blizzard Peaks stays open after refresh |
 
-**Demo gate:** A1–A4, A8, A9, A12, A13, A16 must pass on the final deployment. All others should pass.
+**Demo gate:** A1–A4, A8, A9, A12, A13, A16, A23 must pass on the final deployment. All others should pass.
 
 ## 2. Backend unit tests (pytest)
 
@@ -49,7 +50,9 @@
 
 `tests/test_mission.py`
 - score(9 crystals, 3 supplies, 74 s) = 900 + 750 + 230 = 1880
+- Sleigh Rush score(8 crystals, 3 supplies, 40 s) = 1200 + 600 + 300 = 2100
 - first clear reward includes snowfox; repeat with 0 left → zeros
+- Sleigh Rush first clear grants timber + guild tokens and no creature
 
 `tests/test_snapshot.py`
 - fresh profile fixture → nextGoal "Log any activity…", frostwood LOCKED, rescue-trail LOCKED

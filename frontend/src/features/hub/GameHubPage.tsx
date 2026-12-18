@@ -26,9 +26,9 @@ export function GameHubPage() {
       <PageHeader
         eyebrow="Adventures"
         title="Winter game hub"
-        description="Five stories are written. One trail is ready to walk right now."
+        description="Five stories are written. Two adventures are ready to explore right now."
         className="text-glow"
-        actions={<Badge tone="ember" className="rise-in"><Sparkles size={13} aria-hidden="true" /> 1 playable · 4 coming soon</Badge>}
+        actions={<Badge tone="ember" className="rise-in"><Sparkles size={13} aria-hidden="true" /> 2 playable · 3 coming soon</Badge>}
       />
 
       <div className="grid gap-5 md:grid-cols-2">
@@ -77,7 +77,7 @@ export function GameHubPage() {
               {locked && (
                 <p className="mt-3 flex items-start gap-2 rounded-xl border border-ember-400/15 bg-night-950/55 px-3 py-2 text-xs text-ember-300">
                   <LockKeyhole size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  Log any activity to unlock this adventure.
+                  {mission.unlock?.label ?? 'This adventure is not open yet.'}
                 </p>
               )}
               {playable && (
@@ -86,7 +86,9 @@ export function GameHubPage() {
                     <Play size={16} aria-hidden="true" />
                     {cleared ? 'Play again' : 'Open trail'}
                   </Button>
-                  <span className="text-xs text-frost-100/55">Forgiving platformer · no lives to lose</span>
+                  <span className="text-xs text-frost-100/55">
+                    {mission.id === 'sleigh-rush' ? 'Forgiving ridge sprint · no lives to lose' : 'Forgiving platformer · no lives to lose'}
+                  </span>
                 </div>
               )}
             </Card>

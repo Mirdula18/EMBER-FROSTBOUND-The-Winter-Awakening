@@ -26,22 +26,18 @@ import { apiErrorMessage } from '../../lib/errors';
 import { useGameConfig, useSnapshot } from '../../lib/queries';
 import type { MissionId } from '../../lib/types';
 
-const BRIEF_ITEMS: { icon: LucideIcon; title: string; description: string }[] = [
-  {
-    icon: ShieldCheck,
-    title: 'Rescue a friend',
-    description: 'Reach the summit and meet the Snowfox.',
-  },
-  {
-    icon: Gem,
-    title: 'Collect along the way',
-    description: 'Crystals and supplies become real rewards.',
-  },
-  {
-    icon: Footprints,
-    title: 'Take your time',
-    description: 'Falls return you to the last flag. Nothing is lost.',
-  },
+type BriefItem = { icon: LucideIcon; title: string; description: string };
+
+const RESCUE_BRIEF: BriefItem[] = [
+  { icon: ShieldCheck, title: 'Rescue a friend', description: 'Reach the summit and meet the Snowfox.' },
+  { icon: Gem, title: 'Collect along the way', description: 'Crystals and supplies become real rewards.' },
+  { icon: Footprints, title: 'Take your time', description: 'Falls return you to the last flag. Nothing is lost.' },
+];
+
+const SLEIGH_BRIEF: BriefItem[] = [
+  { icon: Flag, title: 'Reach the sleigh', description: 'Carry the Ridge delivery to the waiting sleigh.' },
+  { icon: Gem, title: 'Collect along the way', description: 'Crystals and crates become real rewards.' },
+  { icon: Footprints, title: 'Take your time', description: 'Falls return you to the last flag. Nothing is lost.' },
 ];
 
 export function ExpeditionPage() {
@@ -51,6 +47,7 @@ export function ExpeditionPage() {
   const snapshot = useSnapshot();
 
   const mission = config.data?.missions.find((item) => item.id === missionId);
+  const brief = missionId === 'sleigh-rush' ? SLEIGH_BRIEF : RESCUE_BRIEF;
   const missionState = snapshot.data?.missions.find((item) => item.missionId === missionId);
   const region = config.data?.regions.find((item) => item.id === mission?.region);
   const regionState = snapshot.data?.regions.find((item) => item.regionId === mission?.region);
@@ -130,7 +127,7 @@ export function ExpeditionPage() {
 
         <SectionHeading title="What awaits" hint="A gentle trail, paced by you." />
         <div className="relative mt-4 grid gap-3 sm:grid-cols-3">
-          {BRIEF_ITEMS.map(({ icon: Icon, title, description }) => (
+          {brief.map(({ icon: Icon, title, description }) => (
             <div key={title} className="panel-plain flex gap-3 p-4">
               <IconTile icon={Icon} tone="ember" size="sm" className="shrink-0" />
               <div>

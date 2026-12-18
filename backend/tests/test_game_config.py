@@ -25,7 +25,28 @@ def test_demo_economy_values() -> None:
     assert cabin["costs"][0] == {"timber": 6}
 
 
-def test_only_rescue_trail_is_playable() -> None:
+def test_two_adventures_are_playable() -> None:
     config = game_config.public_config()
     playable = [item["id"] for item in config["missions"] if item["playable"]]
-    assert playable == ["rescue-trail"]
+    assert playable == ["rescue-trail", "sleigh-rush"]
+
+
+def test_each_playable_mission_has_its_own_profile() -> None:
+    config = game_config.public_config()
+    assert config["missionRules"]["byMission"]["rescue-trail"]["score"]["parSeconds"] == 120
+    assert config["missionRules"]["byMission"]["sleigh-rush"]["score"]["parSeconds"] == 90
+    assert config["missionRules"]["byMission"]["sleigh-rush"]["firstClear"]["resources"] == {
+        "timber": 4,
+        "guildTokens": 8,
+    }
+
+
+def test_sleigh_rush_unlocks_after_first_rescue() -> None:
+    config = game_config.public_config()
+    sleigh = next(item for item in config["missions"] if item["id"] == "sleigh-rush")
+    assert sleigh["unlock"] == {
+        "kind": "mission",
+        "id": "rescue-trail",
+        "clears": 1,
+        "label": "Clear the Rescue Trail to open Blizzard Peaks.",
+    }

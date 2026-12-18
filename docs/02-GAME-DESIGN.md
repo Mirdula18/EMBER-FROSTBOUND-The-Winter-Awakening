@@ -25,11 +25,11 @@ The festival gives direction, **not a deadline**. Nothing collapses if you take 
 |---|---|---|---|---|---|
 | `emberforge` | Emberforge Village | Abandoned settlement, cabins, workshop | Strength → construction | **Available** (settlement screen) | Always |
 | `frostwood` | Frostwood Forest | Snowy woodland, hidden trails | Walk/Hike → exploration | **Playable** | `activityCount >= 1` |
-| `blizzard-peaks` | Blizzard Peaks | Windy ridges, steep paths | Run → agility | 🔒 Preview | Roadmap |
+| `blizzard-peaks` | Blizzard Peaks | Windy ridges, steep paths | Run → agility | **Playable** | Rescue Trail cleared ≥ 1 |
 | `crystal-lake` | Crystal Lake | Frozen lake, ice routes | Cycle → traversal | 🔒 Preview | Roadmap |
 | `aurora-sanctuary` | Aurora Sanctuary | Quiet grove beneath the aurora | Yoga/Mobility → bonding | 🔒 Preview (creature home shown in Sanctuary structure) | Roadmap |
 
-Locked regions show: name, 1-line lore, "Coming soon" badge. **No fake unlock requirements.**
+Locked regions show: name, 1-line lore, and the real unlock requirement. Regions with no playable mission remain clearly "Coming soon"; **no fake unlock requirements**.
 
 ---
 
@@ -168,22 +168,34 @@ On discovery the creature is **auto-equipped** if none is equipped.
 | ID | Title | Genre | Mission text | Shared-world reward | MVP |
 |---|---|---|---|---|---|
 | `rescue-trail` | **Frozen North Rescue Trail** | Platformer / adventure | Cross the frozen forest and ice caves to rescue a stranded creature. | Crystals, warmstone, Snowfox | ✅ **Playable** |
-| `sleigh-rush` | Sleigh Rush | Arcade runner | Deliver supplies across rooftops in a blizzard. | Guild tokens | 🔒 Coming soon |
+| `sleigh-rush` | **Sleigh Rush** | Frost trail sprint | Carry emergency supplies across Blizzard Peaks after the first rescue opens the pass. | Timber, guild tokens | ✅ **Playable** (after first Rescue Trail clear) |
 | `workshop-siege` | Workshop Under Siege | Tower defense | Protect the toy workshop from rogue wind-up toys. | Timber, workshop parts | 🔒 Coming soon |
 | `lost-dispatch` | The Lost Dispatch | Puzzle / escape room | Decode clues to restore the winter dispatch system. | Knowledge scroll | 🔒 Coming soon (stretch: 1 room) |
 | `gift-frenzy` | Gift Factory Frenzy | Time management | Sort, wrap, and load gifts before the festival sleigh leaves. | Festival tokens | 🔒 Coming soon |
 
-Each card shows: art, title, 1-line "why it matters to the kingdom", reward icons, status badge (`Playable` / `Completed ✓` / `Coming soon`), recommended level (rescue-trail: 1).
+Each card shows: art, title, 1-line "why it matters to the kingdom", reward icons, status badge (`Playable` / `Locked` / `Completed ✓` / `Coming soon`), recommended level, and a Play action only when the server says the mission is open. Locked cards show the real unlock requirement and no Play action.
 
 ### Rescue Trail rewards
 | Case | XP | Crystal | Warmstone | Guild Tokens | Other |
 |---|---|---|---|---|---|
 | **First clear** | 50 | = crystals collected (0–12) | 2 | 5 | Discover Snowfox, achievement *First Expedition* |
-| **Repeat clear** (max 3 rewarded / UTC day) | 15 | floor(collected / 2) | 0 | 1 | — |
+| **Repeat clear** (max 3 rewarded / UTC day, per mission) | 15 | floor(collected / 2) | 0 | 1 | — |
 | Repeat beyond daily limit | 0 | 0 | 0 | 0 | Best score still updated |
 | Not completed (quit/fail) | 0 | 0 | 0 | 0 | Run closed |
 
 **Score (server-computed):** `crystals × 100 + supplies × 250 + max(0, 120 − seconds) × 5`.
+
+### Sleigh Rush rewards
+Unlocks when `rescue-trail` has been cleared at least once.
+
+| Case | XP | Crystal | Timber | Guild Tokens | Other |
+|---|---|---|---|---|---|
+| **First clear** | 40 | 0 | 4 | 8 | No creature discovery |
+| **Repeat clear** (max 3 rewarded / UTC day, per mission) | 12 | 0 | 0 | 2 | — |
+| Repeat beyond daily limit | 0 | 0 | 0 | 0 | Best score still updated |
+| Not completed (quit/fail) | 0 | 0 | 0 | 0 | Run closed |
+
+**Score (server-computed):** `crystals × 150 + supplies × 200 + max(0, 90 − seconds) × 6`. Reward profiles are per mission; the client never sends XP or resource amounts.
 
 ### Run validation
 | Check | Rule |

@@ -32,7 +32,7 @@ import { ResourcePill } from '../../components/ResourcePill';
 import { SectionHeading } from '../../components/SectionHeading';
 import { XPBar } from '../../components/XPBar';
 import { Api } from '../../lib/api';
-import { useSnapshot } from '../../lib/queries';
+import { useGameConfig, useSnapshot } from '../../lib/queries';
 import type { ActivityType } from '../../lib/types';
 
 const ACTIVITY_ICONS: Record<ActivityType, LucideIcon> = {
@@ -56,6 +56,7 @@ function Loading() {
 export function DashboardPage() {
   const navigate = useNavigate();
   const snapshot = useSnapshot();
+  const config = useGameConfig();
   const activities = useQuery({ queryKey: ['activities'], queryFn: () => Api.activities(5) });
 
   useEffect(() => {
@@ -77,7 +78,13 @@ export function DashboardPage() {
 
   const { profile, inventory, today, structures, missions, achievements, nextGoal, welcomeBack } = snapshot.data;
   const unlocked = achievements.filter((item) => item.unlocked).length;
-  const trail = missions.find((item) => item.missionId === 'rescue-trail');
+  const playableMissions = missions.filter(
+    (item) => config.data?.missions.find((mission) => mission.id === item.missionId)?.playable,
+  );
+  const nextMission = playableMissions.find((item) => item.status === 'AVAILABLE')
+    ?? playableMissions.find((item) => item.status === 'COMPLETED')
+    ?? playableMissions[0];
+  const nextMissionConfig = config.data?.missions.find((item) => item.id === nextMission?.missionId);
 
   return (
     <div className="space-y-6">
@@ -186,27 +193,31 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      <Card className="flex flex-wrap items-center justify-between gap-5 border-aurora-400/20 rise-in">
-        <div className="flex items-start gap-4">
-          <IconTile icon={Route} tone="aurora" size="lg" className="hidden shrink-0 sm:inline-flex" />
-          <div>
-            <p className="eyebrow text-aurora-400">Next adventure</p>
-            <p className="mt-1 font-display text-xl text-snow">Frozen North Rescue Trail</p>
-            <p className="mt-1 max-w-xl text-sm text-frost-100/70">
-              {trail?.status === 'LOCKED'
-                ? 'Log any activity to thaw the trail.'
-                : (trail?.clears ?? 0) > 0
-                  ? `Cleared ${trail?.clears}x — best score ${trail?.bestScore}. The fox is still glad to see you.`
-                  : 'A stranded creature is waiting at the summit.'}
-            </p>
+      {nextMission && nextMissionConfig && (
+        <Card className="flex flex-wrap items-center justify-between gap-5 border-aurora-400/20 rise-in">
+          <div className="flex items-start gap-4">
+            <IconTile icon={Route} tone="aurora" size="lg" className="hidden shrink-0 sm:inline-flex" />
+            <div>
+              <p className="eyebrow text-aurora-400">Next adventure</p>
+              <p className="mt-1 font-display text-xl text-snow">{nextMissionConfig.title}</p>
+              <p className="mt-1 max-w-xl text-sm text-frost-100/70">
+                {nextMission.status === 'LOCKED'
+                  ? nextMissionConfig.unlock?.label ?? 'Log any activity to thaw the trail.'
+                  : (nextMission.clears ?? 0) > 0
+                    ? `Cleared ${nextMission.clears}x — best score ${nextMission.bestScore}. The story continues whenever you return.`
+                    : nextMissionConfig.pitch}
+              </p>
+            </div>
           </div>
-        </div>
-        {trail && trail.status !== 'LOCKED' ? (
-          <Link to="/app/expedition/rescue-trail"><Button className="px-5 py-3">Open trail <ArrowRight size={16} aria-hidden="true" /></Button></Link>
-        ) : (
-          <Link to="/app/log"><Button variant="secondary" className="px-5 py-3">Log activity</Button></Link>
-        )}
-      </Card>
+          {nextMission.status !== 'LOCKED' ? (
+            <Link to={`/app/expedition/${nextMission.missionId}`}>
+              <Button className="px-5 py-3">Open adventure <ArrowRight size={16} aria-hidden="true" /></Button>
+            </Link>
+          ) : (
+            <Link to="/app/log"><Button variant="secondary" className="px-5 py-3">Log activity</Button></Link>
+          )}
+        </Card>
+      )}
 
       <Card className="rise-in">
         <SectionHeading

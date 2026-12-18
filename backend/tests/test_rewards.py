@@ -67,6 +67,10 @@ def test_mission_score() -> None:
     assert mission_score(9, 3, 74) == 1880
 
 
+def test_sleigh_rush_uses_its_own_score_profile() -> None:
+    assert mission_score(8, 3, 40, "sleigh-rush") == 2100
+
+
 def test_first_clear_reward() -> None:
     reward = mission_reward(first_clear=True, crystals=9, repeats_left_today=3)
     assert reward == {
@@ -88,3 +92,14 @@ def test_repeat_reward() -> None:
 def test_repeat_beyond_daily_limit() -> None:
     reward = mission_reward(first_clear=False, crystals=9, repeats_left_today=0)
     assert reward == {"xp": 0, "resources": {}, "creature": None}
+
+
+def test_sleigh_rush_rewards_resources_instead_of_crystals() -> None:
+    reward = mission_reward(
+        first_clear=True, crystals=8, repeats_left_today=3, mission_id="sleigh-rush"
+    )
+    assert reward == {
+        "xp": 40,
+        "resources": {"timber": 4, "guildTokens": 8},
+        "creature": None,
+    }

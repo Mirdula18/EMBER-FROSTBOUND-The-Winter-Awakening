@@ -79,7 +79,7 @@ export function ResultsPage() {
           </h1>
           <p className="mx-auto max-w-lg text-sm text-frost-100/75">
             {result.completed
-              ? 'Your rescue is recorded. Everything below comes from the kingdom itself.'
+              ? 'Your run is recorded. Everything below comes from the kingdom itself.'
               : 'Nothing was lost. The trail will be here whenever you return.'}
           </p>
           <div className="flex flex-wrap justify-center gap-2">

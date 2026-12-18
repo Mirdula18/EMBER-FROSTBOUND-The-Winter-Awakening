@@ -40,6 +40,44 @@ MAX_SUPPLIES = 3
 MAX_CHECKPOINTS = 2
 MISSION_REPEAT_REWARDS_PER_DAY = 3
 
+# Per-mission profiles. All values live here; routes never invent reward numbers.
+MISSION_REWARDS: dict[str, dict[str, Any]] = {
+    "rescue-trail": {
+        "firstClear": {
+            "xp": 50,
+            "crystalMultiplier": 1,
+            "crystalDivisor": 1,
+            "resources": {"warmstone": 2, "guildTokens": 5},
+            "creature": "snowfox",
+        },
+        "repeat": {
+            "xp": 15,
+            "crystalMultiplier": 1,
+            "crystalDivisor": 2,
+            "resources": {"guildTokens": 1},
+            "creature": None,
+        },
+        "score": {"perCrystal": 100, "perSupply": 250, "parSeconds": 120, "perSecondUnderPar": 5},
+    },
+    "sleigh-rush": {
+        "firstClear": {
+            "xp": 40,
+            "crystalMultiplier": 0,
+            "crystalDivisor": 1,
+            "resources": {"timber": 4, "guildTokens": 8},
+            "creature": None,
+        },
+        "repeat": {
+            "xp": 12,
+            "crystalMultiplier": 0,
+            "crystalDivisor": 1,
+            "resources": {"guildTokens": 2},
+            "creature": None,
+        },
+        "score": {"perCrystal": 150, "perSupply": 200, "parSeconds": 90, "perSecondUnderPar": 6},
+    },
+}
+
 # Total XP thresholds for levels 1..10 (docs/02-GAME-DESIGN.md §4).
 LEVELS = [0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700]
 
@@ -208,16 +246,27 @@ MISSIONS: list[dict[str, Any]] = [
         "recommendedLevel": 1,
         "pitch": "Cross the frozen forest and ice caves to rescue a stranded creature.",
         "rewardTypes": ["crystal", "warmstone", "guildTokens", "creature"],
+        "level": "rescue-trail-v1",
+        "unlock": {"kind": "activity", "count": 1, "label": "Log any activity to open Frostwood Forest."},
+        "creature": "snowfox",
     },
     {
         "id": "sleigh-rush",
         "title": "Sleigh Rush",
-        "genre": "Arcade runner",
+        "genre": "Frost trail sprint",
         "region": "blizzard-peaks",
-        "playable": False,
+        "playable": True,
         "recommendedLevel": 1,
-        "pitch": "Deliver supplies across rooftops in a blizzard.",
-        "rewardTypes": ["guildTokens"],
+        "pitch": "Carry emergency supplies across Blizzard Peaks after the first rescue opens the pass.",
+        "rewardTypes": ["timber", "guildTokens"],
+        "level": "sleigh-rush-v1",
+        "unlock": {
+            "kind": "mission",
+            "id": "rescue-trail",
+            "clears": 1,
+            "label": "Clear the Rescue Trail to open Blizzard Peaks.",
+        },
+        "creature": None,
     },
     {
         "id": "workshop-siege",
@@ -270,8 +319,8 @@ REGIONS: list[dict[str, Any]] = [
         "id": "blizzard-peaks",
         "name": "Blizzard Peaks",
         "theme": "Windy ridges, steep paths",
-        "lore": "High ridges wait beyond the winter storm.",
-        "comingSoon": True,
+        "lore": "The supply pass opens after the first rescue.",
+        "comingSoon": False,
     },
     {
         "id": "crystal-lake",
@@ -325,23 +374,19 @@ def public_config() -> dict[str, Any]:
                 "maxCheckpoints": MAX_CHECKPOINTS,
                 "rewardedRepeatsPerDay": MISSION_REPEAT_REWARDS_PER_DAY,
                 "firstClear": {
-                    "xp": 50,
-                    "crystalMultiplier": 1,
-                    "crystalDivisor": 1,
-                    "resources": {"warmstone": 2, "guildTokens": 5},
+                    "xp": MISSION_REWARDS["rescue-trail"]["firstClear"]["xp"],
+                    "crystalMultiplier": MISSION_REWARDS["rescue-trail"]["firstClear"]["crystalMultiplier"],
+                    "crystalDivisor": MISSION_REWARDS["rescue-trail"]["firstClear"]["crystalDivisor"],
+                    "resources": MISSION_REWARDS["rescue-trail"]["firstClear"]["resources"],
                 },
                 "repeat": {
-                    "xp": 15,
-                    "crystalMultiplier": 1,
-                    "crystalDivisor": 2,
-                    "resources": {"guildTokens": 1},
+                    "xp": MISSION_REWARDS["rescue-trail"]["repeat"]["xp"],
+                    "crystalMultiplier": MISSION_REWARDS["rescue-trail"]["repeat"]["crystalMultiplier"],
+                    "crystalDivisor": MISSION_REWARDS["rescue-trail"]["repeat"]["crystalDivisor"],
+                    "resources": MISSION_REWARDS["rescue-trail"]["repeat"]["resources"],
                 },
-                "score": {
-                    "perCrystal": 100,
-                    "perSupply": 250,
-                    "parSeconds": 120,
-                    "perSecondUnderPar": 5,
-                },
+                "score": MISSION_REWARDS["rescue-trail"]["score"],
+                "byMission": deepcopy(MISSION_REWARDS),
             },
             "levels": LEVELS,
             "maxLevel": MAX_LEVEL,

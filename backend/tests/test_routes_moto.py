@@ -293,3 +293,121 @@ def test_full_demo_loop_with_expedition_and_restoration(api, monkeypatch) -> Non
     assert abandoned["status"] == 200
     assert abandoned["body"]["result"]["completed"] is False
     assert abandoned["body"]["reward"] == {"xp": 0, "resources": {}}
+
+
+def test_sleigh_rush_unlock_rewards_and_repeats(api, monkeypatch) -> None:
+    from routes import expeditions
+
+    call(
+        api,
+        "/players",
+        "POST",
+        {"displayName": "Astra", "avatar": "guardian-1", "preferredActivities": ["walk"]},
+    )
+    locked = call(api, "/expeditions/sleigh-rush/start", "POST")
+    assert locked["status"] == 403
+    assert locked["body"]["error"]["code"] == "LOCKED"
+
+    call(
+        api,
+        "/activities",
+        "POST",
+        {
+            "clientActivityId": "01JGX8Z5K9M3N7P2R4T6V8W0XY",
+            "type": "walk",
+            "durationMin": 20,
+        },
+    )
+
+    clock = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
+    monkeypatch.setattr(expeditions, "utc_now", lambda: clock)
+
+    rescue_start = call(api, "/expeditions/rescue-trail/start", "POST")
+    clock += timedelta(seconds=30)
+    rescue_complete = call(
+        api,
+        "/expeditions/rescue-trail/complete",
+        "POST",
+        {
+            "runId": rescue_start["body"]["runId"],
+            "completed": True,
+            "crystalsCollected": 0,
+            "suppliesCollected": 0,
+            "checkpointsReached": 0,
+            "clientTimeMs": 30000,
+        },
+    )
+    assert rescue_complete["status"] == 200
+
+    me = call(api, "/players/me", "GET")
+    sleigh_state = next(
+        item for item in me["body"]["snapshot"]["missions"] if item["missionId"] == "sleigh-rush"
+    )
+    assert sleigh_state["status"] == "AVAILABLE"
+    peaks = next(
+        item
+        for item in me["body"]["snapshot"]["regions"]
+        if item["regionId"] == "blizzard-peaks"
+    )
+    assert peaks["status"] == "AVAILABLE"
+
+    start = call(api, "/expeditions/sleigh-rush/start", "POST")
+    assert start["status"] == 201
+    assert start["body"]["level"] == "sleigh-rush-v1"
+
+    clock += timedelta(seconds=40)
+    complete = call(
+        api,
+        "/expeditions/sleigh-rush/complete",
+        "POST",
+        {
+            "runId": start["body"]["runId"],
+            "completed": True,
+            "crystalsCollected": 8,
+            "suppliesCollected": 3,
+            "checkpointsReached": 2,
+            "clientTimeMs": 40000,
+        },
+    )
+    assert complete["status"] == 200
+    assert complete["body"]["result"] == {
+        "completed": True,
+        "score": 2100,
+        "firstClear": True,
+        "newBest": True,
+        "seconds": 40,
+    }
+    assert complete["body"]["reward"] == {
+        "xp": 40,
+        "resources": {"timber": 4, "guildTokens": 8},
+    }
+    assert complete["body"]["discoveredCreature"] is None
+    assert complete["body"]["snapshot"]["inventory"]["guildTokens"] == 13
+    assert complete["body"]["snapshot"]["inventory"]["crystal"] == 0
+
+    repeat_start = call(api, "/expeditions/sleigh-rush/start", "POST")
+    clock += timedelta(seconds=45)
+    repeat = call(
+        api,
+        "/expeditions/sleigh-rush/complete",
+        "POST",
+        {
+            "runId": repeat_start["body"]["runId"],
+            "completed": True,
+            "crystalsCollected": 8,
+            "suppliesCollected": 3,
+            "checkpointsReached": 2,
+            "clientTimeMs": 45000,
+        },
+    )
+    assert repeat["status"] == 200
+    assert repeat["body"]["reward"] == {"xp": 12, "resources": {"guildTokens": 2}}
+    assert repeat["body"]["snapshot"]["inventory"]["guildTokens"] == 15
+
+    me = call(api, "/players/me", "GET")
+    sleigh_state = next(
+        item for item in me["body"]["snapshot"]["missions"] if item["missionId"] == "sleigh-rush"
+    )
+    assert sleigh_state["clears"] == 2
+    assert sleigh_state["bestScore"] == 2100
+    assert sleigh_state["rewardedRepeatsLeftToday"] == 2

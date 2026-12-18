@@ -1,4 +1,4 @@
-# 07 — Mini-game: Frozen North Rescue Trail (Phaser 3)
+# 07 — Mini-games: Rescue Trail and Sleigh Rush (Phaser 3)
 
 ## 1. Goal
 A short (60–120 s) 2D side-scrolling platformer. The Guardian crosses **three sections** — Forest Approach → Ice Cave → Summit — collecting crystals and rescue supplies, avoiding hazards, and reaching the stranded creature (Snowfox) at the summit.
@@ -8,7 +8,7 @@ It must be **finishable on the first try by a non-gamer judge** in under 2 minut
 ## 2. Tech
 - Phaser **3.x** (`npm i phaser@3`), **Arcade Physics**, gravity y = 900.
 - Canvas: 960 × 540 logical, `Scale.FIT`, `autoCenter: CENTER_BOTH`, `pixelArt: true` if using pixel art.
-- Level defined in **JSON** (`src/game/levels/rescue-trail.json`) — no Tiled required. Platforms are rectangles drawn with tiles or `this.add.tileSprite`.
+- Levels defined in **JSON** (`src/game/levels/rescue-trail.json`, `src/game/levels/sleigh-rush.json`) — no Tiled required. `TrailScene` selects the level from the `level` registry value set by `PhaserGame`; textures are generated at runtime in `PreloadScene`.
 - Assets loaded from `${VITE_ASSET_BASE_URL}game/…`; call `this.load.setCORS('anonymous')` when the base URL is CloudFront.
 
 ## 3. Files
@@ -18,6 +18,7 @@ src/game/
 ├── PhaserGame.tsx       // React wrapper: creates/destroys Phaser.Game
 ├── config.ts            // makeGameConfig(parent: HTMLElement)
 ├── levels/rescue-trail.json
+├── levels/sleigh-rush.json
 └── scenes/
     ├── PreloadScene.ts  // loads assets, shows progress bar
     ├── TrailScene.ts    // world, player, hazards, pickups, checkpoints, goal

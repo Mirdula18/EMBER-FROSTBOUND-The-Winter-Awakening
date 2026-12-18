@@ -101,6 +101,35 @@ export interface ActivityRecord {
 }
 
 export interface ApiError { error: { code: string; message: string; details?: Record<string, unknown> } }
+
+export interface MissionRewardTier {
+  xp: number;
+  crystalMultiplier: number;
+  crystalDivisor: number;
+  resources: PartialResources;
+}
+export interface MissionRewardProfile {
+  firstClear: MissionRewardTier;
+  repeat: MissionRewardTier;
+  score: { perCrystal: number; perSupply: number; parSeconds: number; perSecondUnderPar: number };
+}
+export interface MissionRules {
+  minRunSeconds: number; maxRunSeconds: number; maxCrystals: number; maxSupplies: number;
+  maxCheckpoints: number; rewardedRepeatsPerDay: number;
+  firstClear: MissionRewardTier; repeat: MissionRewardTier;
+  score: { perCrystal: number; perSupply: number; parSeconds: number; perSecondUnderPar: number };
+  byMission: Partial<Record<MissionId, MissionRewardProfile>>;
+}
+export type MissionUnlock =
+  | { kind: 'activity'; count: number; label: string }
+  | { kind: 'mission'; id: MissionId; clears: number; label: string };
+export interface MissionConfig {
+  id: MissionId; title: string; genre: string; region: RegionId; playable: boolean;
+  recommendedLevel: number; pitch: string; rewardTypes: (ResourceId | 'creature')[];
+  level?: string;            // present on playable missions
+  unlock?: MissionUnlock;    // present on playable missions
+  creature?: CreatureId | null; // present when first clear discovers a companion
+}
 ```
 
 ---
@@ -121,8 +150,25 @@ Static game catalog so the UI can render costs, previews, lore.
   "resources": [{ "id": "timber", "name": "Timber", "description": "Used to repair cabins and workshops." }],
   "structures": [{ "id": "cabin", "name": "Guardian's Cabin", "stages": ["Frozen", "Repaired", "Warm & Lit"], "costs": [{ "timber": 6 }, { "timber": 4, "warmstone": 2 }], "prerequisite": null }],
   "creatures": [{ "id": "snowfox", "name": "Snowfox", "rarity": "Common", "habitat": "frostwood", "affinity": ["walk", "hike"], "lore": "Curious, quick…", "hint": "Rumoured to live near the Frostwood trail…" }],
-  "missions": [{ "id": "rescue-trail", "title": "Frozen North Rescue Trail", "genre": "Platformer", "region": "frostwood", "playable": true, "recommendedLevel": 1, "pitch": "…", "rewardTypes": ["crystal", "warmstone", "creature"] }],
-  "regions": [{ "id": "frostwood", "name": "Frostwood Forest", "lore": "…", "comingSoon": false }]
+  "missionRules": {
+    "minRunSeconds": 25, "maxRunSeconds": 1800, "maxCrystals": 12, "maxSupplies": 3,
+    "maxCheckpoints": 2, "rewardedRepeatsPerDay": 3,
+    "firstClear": { "xp": 50, "crystalMultiplier": 1, "crystalDivisor": 1, "resources": { "warmstone": 2, "guildTokens": 5 } },
+    "repeat": { "xp": 15, "crystalMultiplier": 1, "crystalDivisor": 2, "resources": { "guildTokens": 1 } },
+    "score": { "perCrystal": 100, "perSupply": 250, "parSeconds": 120, "perSecondUnderPar": 5 },
+    "byMission": {
+      "rescue-trail": { "firstClear": { "xp": 50, "crystalMultiplier": 1, "crystalDivisor": 1, "resources": { "warmstone": 2, "guildTokens": 5 } }, "repeat": { "xp": 15, "crystalMultiplier": 1, "crystalDivisor": 2, "resources": { "guildTokens": 1 } }, "score": { "perCrystal": 100, "perSupply": 250, "parSeconds": 120, "perSecondUnderPar": 5 } },
+      "sleigh-rush": { "firstClear": { "xp": 40, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "timber": 4, "guildTokens": 8 } }, "repeat": { "xp": 12, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "guildTokens": 2 } }, "score": { "perCrystal": 150, "perSupply": 200, "parSeconds": 90, "perSecondUnderPar": 6 } }
+    }
+  },
+  "missions": [
+    { "id": "rescue-trail", "title": "Frozen North Rescue Trail", "genre": "Platformer / adventure", "region": "frostwood", "playable": true, "recommendedLevel": 1, "pitch": "…", "rewardTypes": ["crystal", "warmstone", "guildTokens", "creature"], "level": "rescue-trail-v1", "unlock": { "kind": "activity", "count": 1, "label": "Log any activity to open Frostwood Forest." }, "creature": "snowfox" },
+    { "id": "sleigh-rush", "title": "Sleigh Rush", "genre": "Frost trail sprint", "region": "blizzard-peaks", "playable": true, "recommendedLevel": 1, "pitch": "…", "rewardTypes": ["timber", "guildTokens"], "level": "sleigh-rush-v1", "unlock": { "kind": "mission", "id": "rescue-trail", "clears": 1, "label": "Clear the Rescue Trail to open Blizzard Peaks." }, "creature": null }
+  ],
+  "regions": [
+    { "id": "frostwood", "name": "Frostwood Forest", "lore": "…", "comingSoon": false },
+    { "id": "blizzard-peaks", "name": "Blizzard Peaks", "lore": "…", "comingSoon": false }
+  ]
 }
 ```
 
@@ -168,8 +214,8 @@ Response `201`:
 Convenience alias returning `{ regions, structures, missions }` from the snapshot. (Frontend may just use the snapshot.)
 
 ### `POST /expeditions/{missionId}/start`
-Only `rescue-trail` is playable. Other IDs → `403 LOCKED`. Frostwood locked → `403 LOCKED`.
-Response `201`: `{ "runId": "01JFAB…", "startedAt": "…", "level": "rescue-trail-v1" }`
+`rescue-trail` and `sleigh-rush` are playable. Other IDs → `403 LOCKED`. A locked mission or its region → `403 LOCKED` with the mission's unlock label. `sleigh-rush` unlocks after `rescue-trail` has been cleared once.
+Response `201`: `{ "runId": "01JFAB…", "startedAt": "…", "level": "rescue-trail-v1" | "sleigh-rush-v1" }`
 
 ### `POST /expeditions/{missionId}/complete`
 Request:
@@ -188,7 +234,7 @@ Response `200`:
 ```
 Errors: `409 RUN_INVALID` (unknown run, wrong mission, too fast/old, bad ranges), `409 ALREADY_CLAIMED`.
 `completed: false` → `200` with zero reward, run marked `ABANDONED`.
-Server uses **server time** (`now − startedAt`) for scoring; `clientTimeMs` is logged only.
+Server uses **server time** (`now − startedAt`) for scoring; `clientTimeMs` is logged only. Score and rewards come from `missionRules.byMission[missionId]`; the request above is the Rescue Trail example. Sleigh Rush uses its own profile and never discovers a creature. Rewarded repeat counters are per mission (max 3 per UTC day each), while best score and clears are stored per mission.
 
 ### `GET /creatures`
 `200 { "owned": OwnedCreature[], "catalog": [ {id, name, rarity, habitat, discovered: bool, hint} ] }`

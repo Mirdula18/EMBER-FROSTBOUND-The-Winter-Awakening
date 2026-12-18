@@ -64,6 +64,33 @@ def test_first_activity_unlocks_frostwood() -> None:
     assert mission["status"] == "AVAILABLE"
 
 
+def test_sleigh_rush_stays_locked_until_first_rescue_clear() -> None:
+    snap = build([_profile(), _inventory()], now=NOW)
+    mission = next(item for item in snap["missions"] if item["missionId"] == "sleigh-rush")
+    assert mission["status"] == "LOCKED"
+    region = next(item for item in snap["regions"] if item["regionId"] == "blizzard-peaks")
+    assert region["lockedReason"] == "Clear the Rescue Trail to open Blizzard Peaks."
+
+
+def test_first_rescue_clear_unlocks_sleigh_rush() -> None:
+    items = [
+        _profile(),
+        _inventory(),
+        {
+            "SK": "MISSION#rescue-trail",
+            "type": "MISSION",
+            "missionId": "rescue-trail",
+            "clears": 1,
+            "bestScore": 0,
+        },
+    ]
+    snap = build(items, now=NOW)
+    mission = next(item for item in snap["missions"] if item["missionId"] == "sleigh-rush")
+    assert mission["status"] == "AVAILABLE"
+    region = next(item for item in snap["regions"] if item["regionId"] == "blizzard-peaks")
+    assert region["status"] == "AVAILABLE"
+
+
 def test_cabin_can_be_restored_with_six_timber() -> None:
     snap = build([_profile(), _inventory()], now=NOW)
     cabin = next(item for item in snap["structures"] if item["structureId"] == "cabin")

@@ -68,8 +68,8 @@ def activity_reward(
     )
 
 
-def mission_score(crystals: int, supplies: int, seconds: int) -> int:
-    score = C.public_config()["missionRules"]["score"]
+def mission_score(crystals: int, supplies: int, seconds: int, mission_id: str = "rescue-trail") -> int:
+    score = C.MISSION_REWARDS.get(mission_id, C.MISSION_REWARDS["rescue-trail"])["score"]
     return (
         crystals * score["perCrystal"]
         + supplies * score["perSupply"]
@@ -81,9 +81,10 @@ def mission_reward(
     first_clear: bool,
     crystals: int,
     repeats_left_today: int,
+    mission_id: str = "rescue-trail",
 ) -> dict[str, Any]:
-    rules = C.public_config()["missionRules"]
-    tier = rules["firstClear"] if first_clear else rules["repeat"]
+    profile = C.MISSION_REWARDS.get(mission_id, C.MISSION_REWARDS["rescue-trail"])
+    tier = profile["firstClear"] if first_clear else profile["repeat"]
 
     if not first_clear and repeats_left_today <= 0:
         return {"xp": 0, "resources": {}, "creature": None}
@@ -96,5 +97,5 @@ def mission_reward(
     return {
         "xp": tier["xp"],
         "resources": resources,
-        "creature": "snowfox" if first_clear else None,
+        "creature": tier.get("creature") if first_clear else None,
     }

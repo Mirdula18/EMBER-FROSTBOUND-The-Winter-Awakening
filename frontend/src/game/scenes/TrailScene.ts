@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { EventBus } from '../EventBus';
-import levelData from '../levels/rescue-trail.json';
+import rescueLevel from '../levels/rescue-trail.json';
+import sleighLevel from '../levels/sleigh-rush.json';
 import type { HudState } from '../types';
 
 type PlatformKind = 'snow' | 'ice';
@@ -21,9 +22,14 @@ interface LevelData {
   snowballs: SnowballData[];
   goal: PointData;
   killY: number;
+  goalTexture?: string;
+  goalMessage?: string;
 }
 
-const LEVEL = levelData as unknown as LevelData;
+const LEVELS: Record<string, LevelData> = {
+  'rescue-trail-v1': rescueLevel as unknown as LevelData,
+  'sleigh-rush-v1': sleighLevel as unknown as LevelData,
+};
 const MOVE_SPEED = 220;
 const JUMP_SPEED = -460;
 
@@ -42,10 +48,11 @@ export class TrailScene extends Phaser.Scene {
   private jumpKeys: Phaser.Input.Keyboard.Key[] = [];
   private devKey?: Phaser.Input.Keyboard.Key;
 
+  private level: LevelData = LEVELS['rescue-trail-v1']!;
   private crystalsCollected = 0;
   private suppliesCollected = 0;
   private checkpointFlags = new Set<number>();
-  private lastCheckpoint = new Phaser.Math.Vector2(LEVEL.spawn.x, LEVEL.spawn.y);
+  private lastCheckpoint = new Phaser.Math.Vector2();
   private onIce = false;
   private coyoteUntil = 0;
   private jumpBufferUntil = 0;
@@ -59,8 +66,11 @@ export class TrailScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.physics.world.setBounds(0, 0, LEVEL.world.width, LEVEL.world.height + 160);
-    this.cameras.main.setBounds(0, 0, LEVEL.world.width, LEVEL.world.height);
+    const levelKey = String(this.registry.get('level') ?? 'rescue-trail-v1');
+    this.level = LEVELS[levelKey] ?? LEVELS['rescue-trail-v1']!;
+    this.lastCheckpoint.set(this.level.spawn.x, this.level.spawn.y);
+    this.physics.world.setBounds(0, 0, this.level.world.width, this.level.world.height + 160);
+    this.cameras.main.setBounds(0, 0, this.level.world.width, this.level.world.height);
 
     this.createBackdrop();
     this.createPlatforms();
@@ -104,7 +114,7 @@ export class TrailScene extends Phaser.Scene {
     if (import.meta.env.DEV && this.devKey && Phaser.Input.Keyboard.JustDown(this.devKey)) this.devGoal();
 
     this.updateHazards();
-    if (this.player.y > LEVEL.killY) this.respawn();
+    if (this.player.y > this.level.killY) this.respawn();
 
     this.hudAccumulator += delta;
     if (this.hudAccumulator >= 200) {
@@ -146,7 +156,7 @@ export class TrailScene extends Phaser.Scene {
 
   private createPlatforms(): void {
     this.platforms = this.physics.add.staticGroup();
-    for (const platform of LEVEL.platforms) {
+    for (const platform of this.level.platforms) {
       const sprite = this.platforms.create(
         platform.x + platform.w / 2,
         platform.y + platform.h / 2,
@@ -163,7 +173,7 @@ export class TrailScene extends Phaser.Scene {
     this.crystals = this.physics.add.group({ allowGravity: false, immovable: true });
     this.supplies = this.physics.add.group({ allowGravity: false, immovable: true });
 
-    LEVEL.crystals.forEach((point, index) => {
+    this.level.crystals.forEach((point, index) => {
       const crystal = this.crystals.create(point.x, point.y, 'crystal') as Phaser.Physics.Arcade.Sprite;
       crystal.setDepth(5);
       this.tweens.add({
@@ -175,7 +185,7 @@ export class TrailScene extends Phaser.Scene {
         ease: 'Sine.easeInOut',
       });
     });
-    LEVEL.supplies.forEach((point, index) => {
+    this.level.supplies.forEach((point, index) => {
       const supply = this.supplies.create(point.x, point.y, 'supply') as Phaser.Physics.Arcade.Sprite;
       supply.setDepth(5);
       this.tweens.add({
@@ -190,7 +200,7 @@ export class TrailScene extends Phaser.Scene {
 
   private createCheckpoints(): void {
     this.checkpoints = this.physics.add.staticGroup();
-    LEVEL.checkpoints.forEach((point, index) => {
+    this.level.checkpoints.forEach((point, index) => {
       const flag = this.checkpoints.create(point.x, point.y, 'checkpoint-cold') as Phaser.Physics.Arcade.Sprite;
       flag.setData('index', index);
       flag.setDepth(4);
@@ -199,7 +209,7 @@ export class TrailScene extends Phaser.Scene {
 
   private createHazards(): void {
     this.icicles = this.physics.add.group({ allowGravity: false, immovable: true });
-    for (const icicle of LEVEL.icicles) {
+    for (const icicle of this.level.icicles) {
       const sprite = this.icicles.create(icicle.x, icicle.y, 'icicle') as Phaser.Physics.Arcade.Sprite;
       const body = sprite.body as Phaser.Physics.Arcade.Body;
       body.setAllowGravity(false);
@@ -212,7 +222,7 @@ export class TrailScene extends Phaser.Scene {
     }
 
     this.snowballs = this.physics.add.group({ allowGravity: false, immovable: false });
-    for (const snowball of LEVEL.snowballs) {
+    for (const snowball of this.level.snowballs) {
       const sprite = this.snowballs.create(snowball.x, snowball.y, 'snowball') as Phaser.Physics.Arcade.Sprite;
       const body = sprite.body as Phaser.Physics.Arcade.Body;
       body.setAllowGravity(false);
@@ -226,13 +236,15 @@ export class TrailScene extends Phaser.Scene {
   }
 
   private createGoal(): void {
-    this.goal = this.physics.add.sprite(LEVEL.goal.x, LEVEL.goal.y, 'snowfox').setDepth(8);
+    this.goal = this.physics.add
+      .sprite(this.level.goal.x, this.level.goal.y, this.level.goalTexture ?? 'snowfox')
+      .setDepth(8);
     const body = this.goal.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
     body.setImmovable(true);
     this.tweens.add({
       targets: this.goal,
-      y: LEVEL.goal.y - 5,
+      y: this.level.goal.y - 5,
       duration: 900,
       yoyo: true,
       repeat: -1,
@@ -240,7 +252,7 @@ export class TrailScene extends Phaser.Scene {
   }
 
   private createPlayer(): void {
-    this.player = this.physics.add.sprite(LEVEL.spawn.x, LEVEL.spawn.y, 'guardian').setDepth(10);
+    this.player = this.physics.add.sprite(this.level.spawn.x, this.level.spawn.y, 'guardian').setDepth(10);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.setSize(26, 44);
     body.setOffset(3, 4);
@@ -276,7 +288,7 @@ export class TrailScene extends Phaser.Scene {
       sprite.setTexture('checkpoint-warm');
       const flagBody = sprite.body as Phaser.Physics.Arcade.StaticBody;
       flagBody.updateFromGameObject();
-      const point = LEVEL.checkpoints[index];
+      const point = this.level.checkpoints[index];
       this.lastCheckpoint.set(point.x, point.y + 12);
       this.cameras.main.flash(180, 139, 224, 200);
       this.emitHud();
@@ -332,7 +344,7 @@ export class TrailScene extends Phaser.Scene {
   };
 
   private devGoal = (): void => {
-    this.player.setPosition(LEVEL.goal.x, LEVEL.goal.y - 10);
+    this.player.setPosition(this.level.goal.x, this.level.goal.y - 10);
     (this.player.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
   };
 
@@ -351,7 +363,7 @@ export class TrailScene extends Phaser.Scene {
           body.setAllowGravity(true);
         });
       }
-      if (icicle.y > LEVEL.world.height + 40) {
+      if (icicle.y > this.level.world.height + 40) {
         body.reset(originX, originY);
         body.setVelocity(0, 0);
         body.setAllowGravity(false);
@@ -397,13 +409,18 @@ export class TrailScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.goal);
     this.tweens.add({
       targets: this.goal,
-      y: LEVEL.goal.y - 28,
+      y: this.level.goal.y - 28,
       duration: 240,
       yoyo: true,
       repeat: 2,
     });
     const hearts = this.add
-      .text(this.goal.x, this.goal.y - 48, '♥', { fontFamily: 'DM Sans, sans-serif', fontSize: '32px', color: '#f2a66a' })
+      .text(
+        this.goal.x,
+        this.goal.y - 48,
+        this.level.goalMessage ?? '♥',
+        { fontFamily: 'DM Sans, sans-serif', fontSize: '32px', color: '#f2a66a' },
+      )
       .setOrigin(0.5)
       .setDepth(20);
     this.tweens.add({

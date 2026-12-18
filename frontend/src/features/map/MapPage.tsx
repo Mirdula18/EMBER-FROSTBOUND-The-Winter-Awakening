@@ -61,6 +61,9 @@ export function MapPage() {
           const comingSoon = status === 'COMING_SOON';
           const closed = locked || comingSoon;
           const tone = REGION_TONES[region.id];
+          const regionMission = config.data?.missions.find(
+            (item) => item.region === region.id && item.playable,
+          );
 
           return (
             <Card key={region.id} className={`relative overflow-hidden rise-in ${closed ? 'border-frost-400/10' : BORDER_TONES[tone]}`}>
@@ -92,9 +95,9 @@ export function MapPage() {
                     {state.lockedReason}
                   </p>
                 )}
-                {region.id === 'frostwood' && status === 'AVAILABLE' && (
-                  <Button variant="secondary" className="mt-4 self-start" onClick={() => navigate('/app/expedition/rescue-trail')}>
-                    Open Rescue Trail <ArrowRight size={16} aria-hidden="true" />
+                {regionMission && status !== 'LOCKED' && status !== 'COMING_SOON' && (
+                  <Button variant="secondary" className="mt-4 self-start" onClick={() => navigate(`/app/expedition/${regionMission.id}`)}>
+                    Open {regionMission.title} <ArrowRight size={16} aria-hidden="true" />
                   </Button>
                 )}
               </div>

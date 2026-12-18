@@ -6,9 +6,11 @@ import type { RunStats } from './types';
 
 export function PhaserGame({
   runId,
+  level,
   onFinished,
 }: {
   runId: string;
+  level: string;
   onFinished: (stats: RunStats) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -25,6 +27,7 @@ export function PhaserGame({
     EventBus.on('run-finished', handler);
     const game = new Phaser.Game(makeGameConfig(host.current));
     game.registry.set('runId', runId);
+    game.registry.set('level', level);
     if (import.meta.env.DEV) {
       // DECISION: expose the live game only in dev so the trail can be QA'd without a full playthrough.
       (window as unknown as { __emberGame?: Phaser.Game }).__emberGame = game;
@@ -35,13 +38,13 @@ export function PhaserGame({
       if (import.meta.env.DEV) delete (window as unknown as { __emberGame?: Phaser.Game }).__emberGame;
       game.destroy(true);
     };
-  }, [runId]);
+  }, [runId, level]);
 
   return (
     <div
       ref={host}
       className="relative mx-auto aspect-video w-full max-w-[960px] overflow-hidden rounded-2xl bg-night-950 shadow-2xl shadow-night-950/60 ring-1 ring-frost-400/20"
-      aria-label="Frozen North Rescue Trail game"
+      aria-label={level === 'sleigh-rush-v1' ? 'Sleigh Rush game' : 'Frozen North Rescue Trail game'}
     />
   );
 }

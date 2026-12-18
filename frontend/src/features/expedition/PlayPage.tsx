@@ -23,7 +23,7 @@ import { EventBus } from '../../game/EventBus';
 import type { RunStats } from '../../game/types';
 import { Api } from '../../lib/api';
 import { apiErrorMessage } from '../../lib/errors';
-import { snapshotKey, useGameConfig } from '../../lib/queries';
+import { snapshotKey, useGameConfig, useSnapshot } from '../../lib/queries';
 import type { MissionId, StartRunResponse } from '../../lib/types';
 
 const PhaserGame = lazy(() =>
@@ -36,6 +36,7 @@ export function PlayPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const config = useGameConfig();
+  const snapshot = useSnapshot();
   const [activeRun, setActiveRun] = useState<StartRunResponse | null>(
     () => (location.state as StartRunResponse | null) ?? null,
   );
@@ -45,6 +46,17 @@ export function PlayPage() {
   const [muted, setMuted] = useState(false);
   const claimedRef = useRef(false);
   const mission = config.data?.missions.find((item) => item.id === missionId);
+  const isSleighRush = missionId === 'sleigh-rush';
+  const missionState = snapshot.data?.missions.find((item) => item.missionId === missionId);
+  const regionState = snapshot.data?.regions.find((item) => item.regionId === mission?.region);
+  const locked = Boolean(
+    mission && (!mission.playable
+      || missionState?.status === 'LOCKED'
+      || regionState?.status === 'LOCKED'),
+  );
+  const lockedReason = missionState?.status === 'LOCKED'
+    ? regionState?.lockedReason ?? mission?.unlock?.label ?? 'This trail is not open yet.'
+    : mission?.unlock?.label ?? 'This trail is not open yet.';
 
   useEffect(() => {
     claimedRef.current = false;
@@ -89,13 +101,13 @@ export function PlayPage() {
     });
   }
 
-  if (mission && !mission.playable) {
+  if (mission && locked) {
     return (
       <Card className="mx-auto max-w-xl">
         <EmptyState
           icon={<Compass size={36} strokeWidth={1.6} />}
-          title="This trail is coming soon"
-          description="Only the Frozen North Rescue Trail is playable in this demo."
+          title={mission.playable ? 'This trail is still locked' : 'This trail is coming soon'}
+          description={mission.playable ? lockedReason : 'This adventure is not playable in this demo.'}
           action={
             <Link to="/app/hub">
               <Button variant="secondary">
@@ -112,8 +124,8 @@ export function PlayPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        eyebrow="Frozen North"
-        title="Rescue Trail"
+        eyebrow={isSleighRush ? 'Blizzard Peaks' : 'Frozen North'}
+        title={isSleighRush ? 'Sleigh Rush' : 'Rescue Trail'}
         actions={
           activeRun ? (
             <Badge tone="aurora">
@@ -132,8 +144,10 @@ export function PlayPage() {
           <div className="relative">
             <EmptyState
               icon={<MountainSnow size={40} strokeWidth={1.5} />}
-              title="A friend is waiting at the summit"
-              description="Move with ← / → or A / D, jump with Space, and collect what you find. Falling simply brings you back to the last flag."
+              title={isSleighRush ? 'The supply pass is waiting' : 'A friend is waiting at the summit'}
+              description={isSleighRush
+                ? 'Race the ridge with ← / → or A / D, jump with Space, and carry every supply crate you find to the sleigh.'
+                : 'Move with ← / → or A / D, jump with Space, and collect what you find. Falling simply brings you back to the last flag.'}
               action={
                 <Button
                   className="px-6 py-3 text-base"
@@ -141,7 +155,7 @@ export function PlayPage() {
                   onClick={() => start.mutate(missionId as MissionId)}
                 >
                   <Play size={18} aria-hidden="true" />
-                  {start.isPending ? 'Preparing trail…' : 'Start trail'}
+                  {start.isPending ? 'Preparing trail…' : isSleighRush ? 'Start sprint' : 'Start trail'}
                 </Button>
               }
             />
@@ -151,12 +165,14 @@ export function PlayPage() {
       ) : (
         <Card className="overflow-hidden !p-3 rise-in">
           <Suspense fallback={<div className="aspect-video w-full animate-pulse rounded-xl bg-night-950" />}>
-            <PhaserGame runId={activeRun.runId} onFinished={handleFinished} />
+            <PhaserGame runId={activeRun.runId} level={activeRun.level} onFinished={handleFinished} />
           </Suspense>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
             <p className="flex items-center gap-2 text-xs text-frost-100/55">
               <Crown size={14} className="shrink-0 text-ember-300" aria-hidden="true" />
-              Collect 12 crystals and 3 supplies. The Snowfox is at the end.
+              {isSleighRush
+                ? 'Collect 12 crystals and 3 supply crates. The waiting sleigh marks the finish.'
+                : 'Collect 12 crystals and 3 supplies. The Snowfox is at the end.'}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="secondary" onClick={togglePause} aria-label={paused ? 'Resume trail' : 'Pause trail'}>

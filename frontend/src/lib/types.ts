@@ -158,6 +158,12 @@ export interface MissionRewardTier {
   resources: PartialResources;
 }
 
+export interface MissionRewardProfile {
+  firstClear: MissionRewardTier;
+  repeat: MissionRewardTier;
+  score: { perCrystal: number; perSupply: number; parSeconds: number; perSecondUnderPar: number };
+}
+
 export interface MissionRules {
   minRunSeconds: number;
   maxRunSeconds: number;
@@ -168,6 +174,7 @@ export interface MissionRules {
   firstClear: MissionRewardTier;
   repeat: MissionRewardTier;
   score: { perCrystal: number; perSupply: number; parSeconds: number; perSecondUnderPar: number };
+  byMission: Partial<Record<MissionId, MissionRewardProfile>>;
 }
 
 export interface ResourceConfig {
@@ -199,6 +206,10 @@ export interface CreatureConfig {
   hint: string;
 }
 
+export type MissionUnlock =
+  | { kind: 'activity'; count: number; label: string }
+  | { kind: 'mission'; id: MissionId; clears: number; label: string };
+
 export interface MissionConfig {
   id: MissionId;
   title: string;
@@ -208,6 +219,12 @@ export interface MissionConfig {
   recommendedLevel: number;
   pitch: string;
   rewardTypes: (ResourceId | 'creature')[];
+  /** Present on playable missions; preview missions omit it. */
+  level?: string;
+  /** Present on playable missions; preview missions omit it. */
+  unlock?: MissionUnlock;
+  /** Present when a mission discovers a companion on first clear. */
+  creature?: CreatureId | null;
 }
 
 export interface RegionConfig {

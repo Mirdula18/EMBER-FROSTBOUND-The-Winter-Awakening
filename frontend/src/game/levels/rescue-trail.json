@@ -51,5 +51,7 @@
     { "x": 3150, "y": 410, "minX": 3070, "maxX": 3380, "speed": 120 }
   ],
   "goal": { "x": 3700, "y": 420 },
-  "killY": 560
+  "killY": 560,
+  "goalTexture": "snowfox",
+  "goalMessage": "♥"
 }

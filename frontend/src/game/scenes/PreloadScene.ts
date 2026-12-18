@@ -92,6 +92,20 @@ export class PreloadScene extends Phaser.Scene {
     g.fillCircle(24, 15, 2);
     texture('snowfox', 40, 32);
 
+    g.fillStyle(0x8b5a3c, 1);
+    g.fillRect(2, 26, 44, 4);
+    g.fillRect(7, 29, 4, 3);
+    g.fillRect(37, 29, 4, 3);
+    g.fillStyle(0xb4472f, 1);
+    g.fillRect(6, 15, 36, 12);
+    g.fillStyle(0xd97943, 1);
+    g.fillRect(6, 15, 36, 3);
+    g.fillStyle(0xf8fbff, 1);
+    g.fillRect(17, 7, 15, 9);
+    g.fillStyle(0x7fc5ea, 1);
+    g.fillRect(23, 7, 3, 9);
+    texture('sleigh', 48, 32);
+
     g.fillStyle(0xf8fbff, 1);
     g.fillRect(0, 0, 4, 4);
     texture('snowflake', 4, 4);

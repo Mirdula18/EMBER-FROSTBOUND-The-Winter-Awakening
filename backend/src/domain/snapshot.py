@@ -148,41 +148,63 @@ def build(
         for config in C.STRUCTURES
     ]
 
-    mission_raw = _prefixed(items, "MISSION#")
-    mission = next((item for item in mission_raw if item.get("missionId") == "rescue-trail"), {})
+    mission_items = {
+        item.get("missionId", ""): item for item in _prefixed(items, "MISSION#")
+    }
+    mission = mission_items.get("rescue-trail", {})
     clears = int(mission.get("clears", 0))
-    frostwood_available = int(profile_raw.get("activityCount", 0)) >= 1
+    activity_count = int(profile_raw.get("activityCount", 0))
+    legacy_repeats = int(daily_raw.get("missionRewardedRepeats", 0))
+    repeats_by_mission = daily_raw.get("missionRewardedRepeatsById") or {}
+
+    def unlocked(config: dict[str, Any]) -> bool:
+        rule = config["unlock"]
+        if rule["kind"] == "activity":
+            return activity_count >= int(rule["count"])
+        return int(mission_items.get(rule["id"], {}).get("clears", 0)) >= int(rule["clears"])
+
     missions = []
     for config in C.MISSIONS:
+        mission_id = config["id"]
+        raw = mission_items.get(mission_id, {})
+        mission_clears = int(raw.get("clears", 0))
         if not config["playable"]:
             status = "COMING_SOON"
-        elif clears > 0:
+        elif mission_clears > 0:
             status = "COMPLETED"
-        elif frostwood_available:
+        elif unlocked(config):
             status = "AVAILABLE"
         else:
             status = "LOCKED"
+        used = int(
+            repeats_by_mission.get(mission_id, legacy_repeats if mission_id == "rescue-trail" else 0)
+        )
         missions.append(
             {
-                "missionId": config["id"],
+                "missionId": mission_id,
                 "status": status,
-                "clears": clears if config["id"] == "rescue-trail" else 0,
-                "bestScore": int(mission.get("bestScore", 0)) if config["id"] == "rescue-trail" else 0,
-                "rewardedRepeatsLeftToday": (
-                    max(0, C.MISSION_REPEAT_REWARDS_PER_DAY - int(daily_raw.get("missionRewardedRepeats", 0)))
-                    if config["id"] == "rescue-trail"
-                    else 0
-                ),
+                "clears": mission_clears,
+                "bestScore": int(raw.get("bestScore", 0)),
+                "rewardedRepeatsLeftToday": max(
+                    0, C.MISSION_REPEAT_REWARDS_PER_DAY - used
+                ) if config["playable"] else 0,
             }
         )
 
+    mission_by_region = {item["region"]: item for item in C.MISSIONS}
+    state_by_mission = {item["missionId"]: item for item in missions}
     regions = []
     for config in C.REGIONS:
         if config["id"] == "emberforge":
             status, reason = "AVAILABLE", None
-        elif config["id"] == "frostwood":
-            status = "AVAILABLE" if frostwood_available else "LOCKED"
-            reason = None if frostwood_available else "Log any activity to open Frostwood Forest."
+        elif config["id"] in mission_by_region:
+            mission_config = mission_by_region[config["id"]]
+            mission_state = state_by_mission[mission_config["id"]]
+            if mission_state["status"] == "LOCKED":
+                status = "LOCKED"
+                reason = mission_config["unlock"]["label"]
+            else:
+                status, reason = "AVAILABLE", None
         else:
             status, reason = "COMING_SOON", None
         regions.append(

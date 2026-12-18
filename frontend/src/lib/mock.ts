@@ -9,6 +9,7 @@ import type {
   CreatureId,
   GameConfig,
   LogActivityResponse,
+  MissionId,
   OwnedCreature,
   PartialResources,
   PlayerSnapshot,
@@ -70,6 +71,18 @@ export const MOCK_CONFIG: GameConfig = {
     firstClear: { xp: 50, crystalMultiplier: 1, crystalDivisor: 1, resources: { warmstone: 2, guildTokens: 5 } },
     repeat: { xp: 15, crystalMultiplier: 1, crystalDivisor: 2, resources: { guildTokens: 1 } },
     score: { perCrystal: 100, perSupply: 250, parSeconds: 120, perSecondUnderPar: 5 },
+    byMission: {
+      'rescue-trail': {
+        firstClear: { xp: 50, crystalMultiplier: 1, crystalDivisor: 1, resources: { warmstone: 2, guildTokens: 5 } },
+        repeat: { xp: 15, crystalMultiplier: 1, crystalDivisor: 2, resources: { guildTokens: 1 } },
+        score: { perCrystal: 100, perSupply: 250, parSeconds: 120, perSecondUnderPar: 5 },
+      },
+      'sleigh-rush': {
+        firstClear: { xp: 40, crystalMultiplier: 0, crystalDivisor: 1, resources: { timber: 4, guildTokens: 8 } },
+        repeat: { xp: 12, crystalMultiplier: 0, crystalDivisor: 1, resources: { guildTokens: 2 } },
+        score: { perCrystal: 150, perSupply: 200, parSeconds: 90, perSecondUnderPar: 6 },
+      },
+    },
   },
   levels: [0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700],
   maxLevel: 10,
@@ -112,8 +125,8 @@ export const MOCK_CONFIG: GameConfig = {
     { id: 'frost-owl', name: 'Frost Owl', rarity: 'Rare', habitat: 'aurora-sanctuary', affinity: ['yoga'], lore: 'Patient and still. Sees the path when the snow settles.', hint: 'Some say it waits where the aurora touches the grove…' },
   ],
   missions: [
-    { id: 'rescue-trail', title: 'Frozen North Rescue Trail', genre: 'Platformer / adventure', region: 'frostwood', playable: true, recommendedLevel: 1, pitch: 'Cross the frozen forest and ice caves to rescue a stranded creature.', rewardTypes: ['crystal', 'warmstone', 'guildTokens', 'creature'] },
-    { id: 'sleigh-rush', title: 'Sleigh Rush', genre: 'Arcade runner', region: 'blizzard-peaks', playable: false, recommendedLevel: 1, pitch: 'Deliver supplies across rooftops in a blizzard.', rewardTypes: ['guildTokens'] },
+    { id: 'rescue-trail', title: 'Frozen North Rescue Trail', genre: 'Platformer / adventure', region: 'frostwood', playable: true, recommendedLevel: 1, pitch: 'Cross the frozen forest and ice caves to rescue a stranded creature.', rewardTypes: ['crystal', 'warmstone', 'guildTokens', 'creature'], level: 'rescue-trail-v1', unlock: { kind: 'activity', count: 1, label: 'Log any activity to open Frostwood Forest.' }, creature: 'snowfox' },
+    { id: 'sleigh-rush', title: 'Sleigh Rush', genre: 'Frost trail sprint', region: 'blizzard-peaks', playable: true, recommendedLevel: 1, pitch: 'Carry emergency supplies across Blizzard Peaks after the first rescue opens the pass.', rewardTypes: ['timber', 'guildTokens'], level: 'sleigh-rush-v1', unlock: { kind: 'mission', id: 'rescue-trail', clears: 1, label: 'Clear the Rescue Trail to open Blizzard Peaks.' }, creature: null },
     { id: 'workshop-siege', title: 'Workshop Under Siege', genre: 'Tower defense', region: 'emberforge', playable: false, recommendedLevel: 1, pitch: 'Protect the toy workshop from rogue wind-up toys.', rewardTypes: ['timber'] },
     { id: 'lost-dispatch', title: 'The Lost Dispatch', genre: 'Puzzle / escape room', region: 'emberforge', playable: false, recommendedLevel: 1, pitch: 'Decode clues to restore the winter dispatch system.', rewardTypes: [] },
     { id: 'gift-frenzy', title: 'Gift Factory Frenzy', genre: 'Time management', region: 'emberforge', playable: false, recommendedLevel: 1, pitch: 'Sort, wrap, and load gifts before the festival sleigh leaves.', rewardTypes: ['guildTokens'] },
@@ -121,7 +134,7 @@ export const MOCK_CONFIG: GameConfig = {
   regions: [
     { id: 'emberforge', name: 'Emberforge Village', theme: 'Abandoned settlement, cabins, workshop', lore: "Cold hearths wait for a Guardian's return.", comingSoon: false },
     { id: 'frostwood', name: 'Frostwood Forest', theme: 'Snowy woodland, hidden trails', lore: 'The first path thaws when you move in your own world.', comingSoon: false },
-    { id: 'blizzard-peaks', name: 'Blizzard Peaks', theme: 'Windy ridges, steep paths', lore: 'High ridges wait beyond the winter storm.', comingSoon: true },
+    { id: 'blizzard-peaks', name: 'Blizzard Peaks', theme: 'Windy ridges, steep paths', lore: 'The supply pass opens after the first rescue.', comingSoon: false },
     { id: 'crystal-lake', name: 'Crystal Lake', theme: 'Frozen lake, ice routes', lore: 'Shards of old magic sing beneath the ice.', comingSoon: true },
     { id: 'aurora-sanctuary', name: 'Aurora Sanctuary', theme: 'Quiet grove beneath the aurora', lore: 'The creatures rest where the sky is green.', comingSoon: true },
   ],
@@ -157,11 +170,17 @@ interface MockState {
   structures: Record<StructureId, number>;
   creatures: OwnedCreature[];
   equippedCreature: CreatureId | null;
-  missionClears: number;
-  bestScore: number;
-  missionRewardedRepeats: number;
+  missionClearsById: Record<string, number>;
+  bestScoreById: Record<string, number>;
+  missionRewardedRepeatsById: Record<string, number>;
   runs: MockRun[];
 }
+
+type LegacyMockState = Partial<MockState> & {
+  missionClears?: number;
+  bestScore?: number;
+  missionRewardedRepeats?: number;
+};
 
 function emptyState(): MockState {
   return {
@@ -179,9 +198,9 @@ function emptyState(): MockState {
     structures: { cabin: 0, workshop: 0, sanctuary: 0 },
     creatures: [],
     equippedCreature: null,
-    missionClears: 0,
-    bestScore: 0,
-    missionRewardedRepeats: 0,
+    missionClearsById: {},
+    bestScoreById: {},
+    missionRewardedRepeatsById: {},
     runs: [],
   };
 }
@@ -190,7 +209,10 @@ function read(): MockState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return emptyState();
-    const parsed = JSON.parse(raw) as Partial<MockState>;
+    const parsed = JSON.parse(raw) as LegacyMockState;
+    const legacyClears = Number(parsed.missionClears ?? 0);
+    const legacyBest = Number(parsed.bestScore ?? 0);
+    const legacyRepeats = Number(parsed.missionRewardedRepeats ?? 0);
     return {
       ...emptyState(),
       ...parsed,
@@ -199,6 +221,18 @@ function read(): MockState {
       attributes: { ...emptyState().attributes, ...parsed.attributes },
       creatures: parsed.creatures ?? [],
       runs: parsed.runs ?? [],
+      missionClearsById: {
+        ...(legacyClears > 0 ? { 'rescue-trail': legacyClears } : {}),
+        ...parsed.missionClearsById,
+      },
+      bestScoreById: {
+        ...(legacyBest > 0 ? { 'rescue-trail': legacyBest } : {}),
+        ...parsed.bestScoreById,
+      },
+      missionRewardedRepeatsById: {
+        ...(legacyRepeats > 0 ? { 'rescue-trail': legacyRepeats } : {}),
+        ...parsed.missionRewardedRepeatsById,
+      },
     };
   } catch {
     return emptyState();
@@ -237,7 +271,7 @@ function structureLocked(configId: StructureId, state: MockState): string | null
 
 function nextGoal(state: MockState): string {
   if (state.activityCount === 0) return 'Log any activity to thaw the Frostwood trail.';
-  if (state.missionClears === 0) return 'A creature is stranded on the Frozen North trail. Ready to help?';
+  if ((state.missionClearsById['rescue-trail'] ?? 0) === 0) return 'A creature is stranded on the Frozen North trail. Ready to help?';
   const cabin = state.structures.cabin;
   if (cabin === 0) {
     const cost = MOCK_CONFIG.structures[0].costs[0].timber ?? 0;
@@ -307,33 +341,35 @@ function snapshot(state: MockState): PlayerSnapshot {
     structures,
     missions: MOCK_CONFIG.missions.map((config) => ({
       missionId: config.id,
-      status: !config.playable
-        ? 'COMING_SOON'
-        : state.missionClears > 0
-          ? 'COMPLETED'
-          : hasActivity
-            ? 'AVAILABLE'
-            : 'LOCKED',
-      clears: config.id === 'rescue-trail' ? state.missionClears : 0,
-      bestScore: config.id === 'rescue-trail' ? state.bestScore : 0,
-      rewardedRepeatsLeftToday: config.id === 'rescue-trail'
-        ? Math.max(0, MOCK_CONFIG.missionRules.rewardedRepeatsPerDay - state.missionRewardedRepeats)
+      status: missionStatus(config, state),
+      clears: state.missionClearsById[config.id] ?? 0,
+      bestScore: state.bestScoreById[config.id] ?? 0,
+      rewardedRepeatsLeftToday: config.playable
+        ? Math.max(
+            0,
+            MOCK_CONFIG.missionRules.rewardedRepeatsPerDay
+              - (state.missionRewardedRepeatsById[config.id] ?? 0),
+          )
         : 0,
     })),
-    regions: MOCK_CONFIG.regions.map((config) => ({
-      regionId: config.id,
-      status: config.id === 'frostwood' && !hasActivity
-        ? 'LOCKED'
-        : config.comingSoon
-          ? 'COMING_SOON'
-          : 'AVAILABLE',
-      lockedReason: config.id === 'frostwood' && !hasActivity
-        ? 'Log any activity to open Frostwood Forest.'
-        : null,
-    })),
+    regions: MOCK_CONFIG.regions.map((config) => {
+      const regionMission = MOCK_CONFIG.missions.find((item) => item.region === config.id);
+      const status = regionMission ? missionStatus(regionMission, state) : null;
+      return {
+        regionId: config.id,
+        status: status === 'LOCKED'
+          ? 'LOCKED'
+          : status === 'AVAILABLE' || status === 'COMPLETED'
+            ? 'AVAILABLE'
+            : config.comingSoon
+              ? 'COMING_SOON'
+              : 'AVAILABLE',
+        lockedReason: status === 'LOCKED' ? regionMission?.unlock?.label ?? null : null,
+      };
+    }),
     achievements: [
       { id: 'first-steps', name: 'First Steps', unlocked: hasActivity },
-      { id: 'first-expedition', name: 'Trailblazer', unlocked: state.missionClears > 0 },
+      { id: 'first-expedition', name: 'Trailblazer', unlocked: (state.missionClearsById['rescue-trail'] ?? 0) > 0 },
       { id: 'new-friend', name: 'New Friend', unlocked: creatureIds.size > 0 },
       { id: 'hearthkeeper', name: 'Hearthkeeper', unlocked: Object.values(state.structures).some((stage) => stage >= 1) },
       { id: 'warm-hearth', name: 'Warm Hearth', unlocked: state.structures.cabin >= 2 },
@@ -369,10 +405,30 @@ function addResources(inventory: Resources, resources: PartialResources): void {
   }
 }
 
-function missionScore(crystals: number, supplies: number, seconds: number): number {
-  const score = MOCK_CONFIG.missionRules.score;
+function missionProfile(missionId: string): NonNullable<GameConfig['missionRules']['byMission'][MissionId]> {
+  return MOCK_CONFIG.missionRules.byMission[missionId as keyof typeof MOCK_CONFIG.missionRules.byMission]
+    ?? MOCK_CONFIG.missionRules.byMission['rescue-trail']!;
+}
+
+function missionScore(missionId: string, crystals: number, supplies: number, seconds: number): number {
+  const score = missionProfile(missionId).score;
   return crystals * score.perCrystal + supplies * score.perSupply
     + Math.max(0, score.parSeconds - seconds) * score.perSecondUnderPar;
+}
+
+function missionUnlocked(config: GameConfig['missions'][number], state: MockState): boolean {
+  if (!config.unlock) return false;
+  if (config.unlock.kind === 'activity') return state.activityCount >= config.unlock.count;
+  return (state.missionClearsById[config.unlock.id] ?? 0) >= config.unlock.clears;
+}
+
+function missionStatus(
+  config: GameConfig['missions'][number],
+  state: MockState,
+): PlayerSnapshot['missions'][number]['status'] {
+  if (!config.playable) return 'COMING_SOON';
+  if ((state.missionClearsById[config.id] ?? 0) > 0) return 'COMPLETED';
+  return missionUnlocked(config, state) ? 'AVAILABLE' : 'LOCKED';
 }
 
 export async function mockRequest<T>(rawPath: string, init: RequestInit = {}): Promise<T> {
@@ -502,8 +558,10 @@ export async function mockRequest<T>(rawPath: string, init: RequestInit = {}): P
     const missionId = path.split('/')[2];
     const mission = MOCK_CONFIG.missions.find((item) => item.id === missionId);
     const snap = snapshot(state);
-    if (!mission?.playable || snap.regions.find((item) => item.regionId === mission.region)?.status === 'LOCKED') {
-      throw new MockApiError(403, 'LOCKED', 'Log any activity to open Frostwood Forest first.');
+    const missionState = snap.missions.find((item) => item.missionId === missionId);
+    const regionState = snap.regions.find((item) => item.regionId === mission?.region);
+    if (!mission?.playable || !mission.level || missionState?.status === 'LOCKED' || regionState?.status === 'LOCKED') {
+      throw new MockApiError(403, 'LOCKED', mission?.unlock?.label ?? 'This adventure is not open yet.');
     }
     const run: MockRun = {
       runId: newUlid(),
@@ -513,7 +571,7 @@ export async function mockRequest<T>(rawPath: string, init: RequestInit = {}): P
     };
     state.runs.push(run);
     write(state);
-    return { runId: run.runId, startedAt: run.startedAt, level: 'rescue-trail-v1' } as StartRunResponse as T;
+    return { runId: run.runId, startedAt: run.startedAt, level: mission.level } as StartRunResponse as T;
   }
 
   if (/^\/expeditions\/[^/]+\/complete$/.test(path) && method === 'POST') {
@@ -554,37 +612,44 @@ export async function mockRequest<T>(rawPath: string, init: RequestInit = {}): P
       } as CompleteRunResponse as T;
     }
 
-    const firstClear = state.missionClears === 0 && !state.creatures.some((item) => item.creatureId === 'snowfox');
-    const repeatsLeft = Math.max(0, rules.rewardedRepeatsPerDay - state.missionRewardedRepeats);
-    const tier = firstClear ? rules.firstClear : rules.repeat;
-    const rewardResources: PartialResources = { ...tier.resources };
+    const mission = MOCK_CONFIG.missions.find((item) => item.id === missionId);
+    const profile = missionProfile(missionId);
+    const creatureId = mission?.creature ?? null;
+    const clears = state.missionClearsById[missionId] ?? 0;
+    const firstClear = clears === 0
+      && (!creatureId || !state.creatures.some((item) => item.creatureId === creatureId));
+    const repeatsUsed = state.missionRewardedRepeatsById[missionId] ?? 0;
+    const repeatsLeft = Math.max(0, rules.rewardedRepeatsPerDay - repeatsUsed);
+    const tier = firstClear ? profile.firstClear : profile.repeat;
+    const rewardResources: PartialResources = firstClear || repeatsLeft > 0
+      ? { ...tier.resources }
+      : {};
     const crystalAmount = Math.floor((crystals * tier.crystalMultiplier) / tier.crystalDivisor);
-    if (crystalAmount > 0) rewardResources.crystal = crystalAmount;
-    if (!firstClear && repeatsLeft === 0) {
-      rewardResources.crystal = 0;
-      for (const key of Object.keys(rewardResources)) rewardResources[key as keyof Resources] = 0;
-    }
+    if (crystalAmount > 0) rewardResources.crystal = (rewardResources.crystal ?? 0) + crystalAmount;
     const rewardXP = firstClear || repeatsLeft > 0 ? tier.xp : 0;
-    const score = missionScore(crystals, supplies, seconds);
-    const newBest = score > state.bestScore;
+    const score = missionScore(missionId, crystals, supplies, seconds);
+    const newBest = score > (state.bestScoreById[missionId] ?? 0);
     const oldLevel = levelFor(state.totalXP);
 
     run.status = 'CLAIMED';
-    state.missionClears += 1;
-    state.bestScore = Math.max(state.bestScore, score);
-    if (!firstClear && rewardXP > 0) state.missionRewardedRepeats += 1;
+    state.missionClearsById[missionId] = clears + 1;
+    state.bestScoreById[missionId] = Math.max(state.bestScoreById[missionId] ?? 0, score);
+    if (!firstClear && rewardXP > 0) state.missionRewardedRepeatsById[missionId] = repeatsUsed + 1;
     state.totalXP += rewardXP;
     addResources(state.inventory, rewardResources);
     let discoveredCreature: CompleteRunResponse['discoveredCreature'] = null;
-    if (firstClear) {
+    if (firstClear && creatureId) {
       state.creatures.push({
-        creatureId: 'snowfox',
+        creatureId,
         discoveredAt: new Date().toISOString(),
         bondPoints: 0,
         bondTier: 'Wary',
       });
-      state.equippedCreature ??= 'snowfox';
-      discoveredCreature = { creatureId: 'snowfox', name: 'Snowfox' };
+      state.equippedCreature ??= creatureId;
+      discoveredCreature = {
+        creatureId,
+        name: MOCK_CONFIG.creatures.find((item) => item.id === creatureId)?.name ?? creatureId,
+      };
     }
     const newLevel = levelFor(state.totalXP);
     write(state);

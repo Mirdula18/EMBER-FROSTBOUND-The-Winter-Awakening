@@ -447,8 +447,10 @@ def commit_run_completion(
     reward_xp: int,
     reward_resources: dict[str, int],
     new_level: int,
-    auto_equip_snowfox: bool,
+    discovered_creature: str | None,
+    auto_equip_creature: bool,
     increment_repeat: bool,
+    updated_repeats_by_mission: dict[str, int],
     daily: dict[str, Any] | None,
     today: str,
 ) -> None:
@@ -553,9 +555,9 @@ def commit_run_completion(
         ":level": new_level,
         ":now": now,
     }
-    if auto_equip_snowfox:
+    if auto_equip_creature and discovered_creature:
         profile_set += ", equippedCreature = :creature"
-        profile_values[":creature"] = "snowfox"
+        profile_values[":creature"] = discovered_creature
     transact_items.append(
         {
             "Update": {
@@ -569,7 +571,7 @@ def commit_run_completion(
         }
     )
 
-    if first_clear:
+    if first_clear and discovered_creature:
         transact_items.append(
             {
                 "Put": {
@@ -577,9 +579,9 @@ def commit_run_completion(
                     "Item": _value(
                         {
                             "PK": pk,
-                            "SK": "CREATURE#snowfox",
+                            "SK": f"CREATURE#{discovered_creature}",
                             "type": "CREATURE",
-                            "creatureId": "snowfox",
+                            "creatureId": discovered_creature,
                             "discoveredAt": now,
                             "bondPoints": 0,
                         }
@@ -590,7 +592,6 @@ def commit_run_completion(
         )
 
     if increment_repeat:
-        repeats = int((daily or {}).get("missionRewardedRepeats", 0)) + 1
         if daily:
             transact_items.append(
                 {
@@ -598,12 +599,14 @@ def commit_run_completion(
                         "TableName": os.environ["TABLE_NAME"],
                         "Key": _value({"PK": pk, "SK": f"DAILY#{today}"}),
                         "UpdateExpression": (
-                            "SET missionRewardedRepeats = :repeats, version = :version, "
+                            "SET missionRewardedRepeatsById = :repeats, "
+                            "missionRewardedRepeats = :legacy, version = :version, "
                             "expiresAt = :expiry"
                         ),
                         "ExpressionAttributeValues": _value(
                             {
-                                ":repeats": repeats,
+                                ":repeats": updated_repeats_by_mission,
+                                ":legacy": updated_repeats_by_mission.get("rescue-trail", 0),
                                 ":version": int(daily.get("version", 0)) + 1,
                                 ":expiry": expires_at(7, now_dt),
                                 ":oldVersion": int(daily.get("version", 0)),
@@ -626,7 +629,8 @@ def commit_run_completion(
                                 "date": today,
                                 "activityXP": 0,
                                 "activities": 0,
-                                "missionRewardedRepeats": 1,
+                                "missionRewardedRepeatsById": updated_repeats_by_mission,
+                                "missionRewardedRepeats": updated_repeats_by_mission.get("rescue-trail", 0),
                                 "version": 1,
                                 "expiresAt": expires_at(7, now_dt),
                             }
@@ -645,6 +649,7 @@ def commit_run_completion(
         creature_index = 4
         if (
             first_clear
+            and discovered_creature
             and len(reasons) > creature_index
             and reasons[creature_index].get("Code") == "ConditionalCheckFailed"
         ):
