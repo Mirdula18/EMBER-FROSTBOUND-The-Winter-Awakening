@@ -8,7 +8,7 @@ It must be **finishable on the first try by a non-gamer judge** in under 2 minut
 ## 2. Tech
 - Phaser **3.x** (`npm i phaser@3`), **Arcade Physics**, gravity y = 900.
 - Canvas: 960 × 540 logical, `Scale.FIT`, `autoCenter: CENTER_BOTH`, `pixelArt: true` if using pixel art.
-- Levels defined in **JSON** (`src/game/levels/rescue-trail.json`, `src/game/levels/sleigh-rush.json`) — no Tiled required. `TrailScene` selects the level from the `level` registry value set by `PhaserGame`; textures are generated at runtime in `PreloadScene`.
+- Levels defined in **JSON** (`src/game/levels/rescue-trail.json`, `src/game/levels/sleigh-rush.json`) — no Tiled required. `PreloadScene` starts `TrailScene` for Rescue Trail and the dedicated `SleighScene` auto-runner for Sleigh Rush, using the `level` registry value set by `PhaserGame`. Textures are generated at runtime in `PreloadScene`.
 - Assets loaded from `${VITE_ASSET_BASE_URL}game/…`; call `this.load.setCORS('anonymous')` when the base URL is CloudFront.
 
 ## 3. Files
@@ -20,9 +20,10 @@ src/game/
 ├── levels/rescue-trail.json
 ├── levels/sleigh-rush.json
 └── scenes/
-    ├── PreloadScene.ts  // loads assets, shows progress bar
-    ├── TrailScene.ts    // world, player, hazards, pickups, checkpoints, goal
-    └── HudScene.ts      // crystals x/12, supplies x/3, timer, pause (runs in parallel)
+    ├── PreloadScene.ts  // generates textures, starts the selected game scene
+    ├── TrailScene.ts    // Rescue Trail platformer: world, player, hazards, pickups, checkpoints, goal
+    ├── SleighScene.ts   // Sleigh Rush auto-runner: constant motion, drifts, wind, crates, sleigh goal
+    └── HudScene.ts      // mode-aware labels, supplies x/3, timer, pause (runs in parallel)
 ```
 
 ## 4. React ⇄ Phaser bridge

@@ -32,6 +32,15 @@ export class PreloadScene extends Phaser.Scene {
     g.lineBetween(28, 34, 60, 34);
     texture('tile-ice', 64, 64);
 
+    g.fillStyle(0x162b4d, 1);
+    g.fillRect(0, 0, 64, 64);
+    g.fillStyle(0x2b4c78, 1);
+    g.fillRect(0, 0, 64, 8);
+    g.lineStyle(2, 0x4d78a8, 0.6);
+    g.lineBetween(6, 20, 50, 20);
+    g.lineBetween(20, 40, 60, 40);
+    texture('tile-ridge', 64, 64);
+
     g.fillStyle(0xf8fbff, 1);
     g.fillRect(8, 0, 16, 13);
     g.fillStyle(0x123653, 1);
@@ -61,6 +70,32 @@ export class PreloadScene extends Phaser.Scene {
     g.fillRect(10, 7, 4, 12);
     g.fillRect(6, 11, 12, 4);
     texture('supply', 24, 24);
+
+    g.fillStyle(0xeaf4ff, 1);
+    g.fillEllipse(24, 18, 48, 24);
+    g.fillStyle(0xbcdff2, 1);
+    g.fillEllipse(24, 22, 34, 10);
+    texture('snowdrift', 48, 28);
+
+    g.fillStyle(0x8b5a3c, 1);
+    g.fillRect(2, 32, 44, 5);
+    g.fillStyle(0x2b4c78, 1);
+    g.fillRect(4, 39, 40, 3);
+    g.fillStyle(0xf2a66a, 1);
+    g.fillRect(10, 32, 16, 4);
+    g.fillStyle(0xf8fbff, 1);
+    g.fillRect(14, 10, 14, 14);
+    g.fillStyle(0x123653, 1);
+    g.fillRect(15, 16, 12, 8);
+    g.fillStyle(0xf2a66a, 1);
+    g.fillRect(14, 10, 14, 4);
+    g.fillStyle(0x07101d, 1);
+    g.fillRect(19, 19, 2, 2);
+    g.fillRect(24, 19, 2, 2);
+    g.fillStyle(0x1d5b85, 1);
+    g.fillRect(15, 24, 4, 7);
+    g.fillRect(23, 24, 4, 7);
+    texture('runner', 48, 44);
 
     g.fillStyle(0x7fc5ea, 1);
     g.fillRect(7, 8, 2, 40);
@@ -110,9 +145,14 @@ export class PreloadScene extends Phaser.Scene {
     g.fillRect(0, 0, 4, 4);
     texture('snowflake', 4, 4);
 
+    g.fillStyle(0xbcdff2, 0.85);
+    g.fillRect(0, 0, 26, 2);
+    texture('wind-streak', 26, 2);
+
     g.destroy();
 
-    this.scene.start('TrailScene');
+    const level = String(this.registry.get('level') ?? 'rescue-trail-v1');
+    this.scene.start(level === 'sleigh-rush-v1' ? 'SleighScene' : 'TrailScene');
     this.scene.launch('HudScene');
   }
 }

@@ -168,7 +168,7 @@ On discovery the creature is **auto-equipped** if none is equipped.
 | ID | Title | Genre | Mission text | Shared-world reward | MVP |
 |---|---|---|---|---|---|
 | `rescue-trail` | **Frozen North Rescue Trail** | Platformer / adventure | Cross the frozen forest and ice caves to rescue a stranded creature. | Crystals, warmstone, Snowfox | ✅ **Playable** |
-| `sleigh-rush` | **Sleigh Rush** | Frost trail sprint | Carry emergency supplies across Blizzard Peaks after the first rescue opens the pass. | Timber, guild tokens | ✅ **Playable** (after first Rescue Trail clear) |
+| `sleigh-rush` | **Sleigh Rush** | Auto-runner / ridge sprint | The sleigh runs itself. Jump snowdrifts, dodge the blizzard, and carry emergency supplies across Blizzard Peaks after the first rescue opens the pass. | Timber, guild tokens | ✅ **Playable** (after first Rescue Trail clear) |
 | `workshop-siege` | Workshop Under Siege | Tower defense | Protect the toy workshop from rogue wind-up toys. | Timber, workshop parts | 🔒 Coming soon |
 | `lost-dispatch` | The Lost Dispatch | Puzzle / escape room | Decode clues to restore the winter dispatch system. | Knowledge scroll | 🔒 Coming soon (stretch: 1 room) |
 | `gift-frenzy` | Gift Factory Frenzy | Time management | Sort, wrap, and load gifts before the festival sleigh leaves. | Festival tokens | 🔒 Coming soon |

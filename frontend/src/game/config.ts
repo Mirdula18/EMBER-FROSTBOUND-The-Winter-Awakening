@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { HudScene } from './scenes/HudScene';
 import { PreloadScene } from './scenes/PreloadScene';
+import { SleighScene } from './scenes/SleighScene';
 import { TrailScene } from './scenes/TrailScene';
 
 export function makeGameConfig(parent: HTMLElement): Phaser.Types.Core.GameConfig {
@@ -24,6 +25,6 @@ export function makeGameConfig(parent: HTMLElement): Phaser.Types.Core.GameConfi
       height: 540,
     },
     render: { antialias: true },
-    scene: [PreloadScene, TrailScene, HudScene],
+    scene: [PreloadScene, TrailScene, SleighScene, HudScene],
   };
 }

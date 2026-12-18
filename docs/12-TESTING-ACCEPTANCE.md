@@ -26,7 +26,7 @@
 | A20 | Return visit | (Dev) set `lastSeenAt` 3 days back in DynamoDB console → reload | Welcome-back modal, no guilt copy |
 | A21 | No decay | Wait / reload next day | Nothing lost |
 | A22 | Game cleanup | Start game → navigate to Dashboard → back to Play | Exactly one canvas; no double audio |
-| A23 | Sleigh Rush | After first Rescue Trail clear → Map → Blizzard Peaks → Sleigh Rush → Start → finish | Game loads with its own level; first clear grants timber + guild tokens, no crystal, no creature; Blizzard Peaks stays open after refresh |
+| A23 | Sleigh Rush | After first Rescue Trail clear → Map → Blizzard Peaks → Sleigh Rush → Start → ride to the sleigh | Dedicated auto-runner loads (sled moves on its own, jump/brake/burst controls); first clear grants timber + guild tokens, no crystal, no creature; Blizzard Peaks stays open after refresh |
 
 **Demo gate:** A1–A4, A8, A9, A12, A13, A16, A23 must pass on the final deployment. All others should pass.
 

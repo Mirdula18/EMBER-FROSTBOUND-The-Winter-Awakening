@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { EventBus } from '../EventBus';
 import rescueLevel from '../levels/rescue-trail.json';
-import sleighLevel from '../levels/sleigh-rush.json';
 import type { HudState } from '../types';
 
 type PlatformKind = 'snow' | 'ice';
@@ -28,7 +27,6 @@ interface LevelData {
 
 const LEVELS: Record<string, LevelData> = {
   'rescue-trail-v1': rescueLevel as unknown as LevelData,
-  'sleigh-rush-v1': sleighLevel as unknown as LevelData,
 };
 const MOVE_SPEED = 220;
 const JUMP_SPEED = -460;
@@ -66,8 +64,7 @@ export class TrailScene extends Phaser.Scene {
   }
 
   create(): void {
-    const levelKey = String(this.registry.get('level') ?? 'rescue-trail-v1');
-    this.level = LEVELS[levelKey] ?? LEVELS['rescue-trail-v1']!;
+    this.level = LEVELS['rescue-trail-v1']!;
     this.lastCheckpoint.set(this.level.spawn.x, this.level.spawn.y);
     this.physics.world.setBounds(0, 0, this.level.world.width, this.level.world.height + 160);
     this.cameras.main.setBounds(0, 0, this.level.world.width, this.level.world.height);

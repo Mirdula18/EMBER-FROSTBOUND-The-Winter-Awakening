@@ -35,7 +35,7 @@ const RESCUE_BRIEF: BriefItem[] = [
 ];
 
 const SLEIGH_BRIEF: BriefItem[] = [
-  { icon: Flag, title: 'Reach the sleigh', description: 'Carry the Ridge delivery to the waiting sleigh.' },
+  { icon: Flag, title: 'Ride the ridge', description: 'The sleigh runs itself — jump the drifts and carry the delivery home.' },
   { icon: Gem, title: 'Collect along the way', description: 'Crystals and crates become real rewards.' },
   { icon: Footprints, title: 'Take your time', description: 'Falls return you to the last flag. Nothing is lost.' },
 ];

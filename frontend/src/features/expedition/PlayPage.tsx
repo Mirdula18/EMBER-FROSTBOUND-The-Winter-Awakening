@@ -146,7 +146,7 @@ export function PlayPage() {
               icon={<MountainSnow size={40} strokeWidth={1.5} />}
               title={isSleighRush ? 'The supply pass is waiting' : 'A friend is waiting at the summit'}
               description={isSleighRush
-                ? 'Race the ridge with ← / → or A / D, jump with Space, and carry every supply crate you find to the sleigh.'
+                ? 'The sleigh runs on its own. Jump with Space, brake with ←, burst with →, and carry every supply crate to the finish.'
                 : 'Move with ← / → or A / D, jump with Space, and collect what you find. Falling simply brings you back to the last flag.'}
               action={
                 <Button
