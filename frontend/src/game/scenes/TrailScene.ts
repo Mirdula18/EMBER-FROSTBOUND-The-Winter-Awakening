@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addSceneBackdrop, GAME_DISPLAY_FONT, pickupBurst } from '../art';
 import { EventBus } from '../EventBus';
 import rescueLevel from '../levels/rescue-trail.json';
 import type { HudState } from '../types';
@@ -121,34 +122,7 @@ export class TrailScene extends Phaser.Scene {
   }
 
   private createBackdrop(): void {
-    this.add.rectangle(480, 270, 960, 540, 0x07101d).setScrollFactor(0).setDepth(-30);
-    const layers = [
-      { scroll: 0.1, color: 0x0c1728, count: 12, height: 130 },
-      { scroll: 0.25, color: 0x123653, count: 14, height: 175 },
-      { scroll: 0.45, color: 0x1d5b85, count: 18, height: 215 },
-    ];
-    for (const layer of layers) {
-      for (let index = 0; index < layer.count; index += 1) {
-        const height = layer.height + (index % 3) * 24;
-        this.add
-          .rectangle(index * 300 + layer.scroll * 900, 460 - height / 2, 190, height, layer.color, 0.7)
-          .setScrollFactor(layer.scroll)
-          .setDepth(-30 + Math.round(layer.scroll * 10));
-      }
-    }
-    this.add
-      .particles(0, 0, 'snowflake', {
-        x: { min: 0, max: 960 },
-        y: -8,
-        speedX: { min: -14, max: 14 },
-        speedY: { min: 35, max: 90 },
-        lifespan: 6500,
-        frequency: 85,
-        quantity: 1,
-        alpha: { start: 0.75, end: 0 },
-      })
-      .setScrollFactor(0)
-      .setDepth(30);
+    addSceneBackdrop(this, 'trail');
   }
 
   private createPlatforms(): void {
@@ -233,6 +207,10 @@ export class TrailScene extends Phaser.Scene {
   }
 
   private createGoal(): void {
+    this.add
+      .image(this.level.goal.x, this.level.goal.y, 'glow-ember')
+      .setDepth(7)
+      .setAlpha(0.45);
     this.goal = this.physics.add
       .sprite(this.level.goal.x, this.level.goal.y, this.level.goalTexture ?? 'snowfox')
       .setDepth(8);
@@ -265,6 +243,7 @@ export class TrailScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.crystals, (_player, item) => {
       const sprite = item as Phaser.Physics.Arcade.Sprite;
+      pickupBurst(this, sprite.x, sprite.y, 'aurora');
       sprite.disableBody(true, true);
       this.crystalsCollected += 1;
       this.emitHud();
@@ -272,6 +251,7 @@ export class TrailScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.supplies, (_player, item) => {
       const sprite = item as Phaser.Physics.Arcade.Sprite;
+      pickupBurst(this, sprite.x, sprite.y, 'ember');
       sprite.disableBody(true, true);
       this.suppliesCollected += 1;
       this.emitHud();
@@ -283,6 +263,7 @@ export class TrailScene extends Phaser.Scene {
       if (this.checkpointFlags.has(index)) return;
       this.checkpointFlags.add(index);
       sprite.setTexture('checkpoint-warm');
+      pickupBurst(this, sprite.x, sprite.y - 16, 'ember');
       const flagBody = sprite.body as Phaser.Physics.Arcade.StaticBody;
       flagBody.updateFromGameObject();
       const point = this.level.checkpoints[index];
@@ -416,7 +397,7 @@ export class TrailScene extends Phaser.Scene {
         this.goal.x,
         this.goal.y - 48,
         this.level.goalMessage ?? '♥',
-        { fontFamily: 'DM Sans, sans-serif', fontSize: '32px', color: '#f2a66a' },
+        { fontFamily: GAME_DISPLAY_FONT, fontSize: '34px', color: '#f2a66a', fontStyle: 'italic' },
       )
       .setOrigin(0.5)
       .setDepth(20);

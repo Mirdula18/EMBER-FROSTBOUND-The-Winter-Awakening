@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addSceneBackdrop, GAME_DISPLAY_FONT, pickupBurst } from '../art';
 import { EventBus } from '../EventBus';
 import level from '../levels/sleigh-rush.json';
 import type { HudState } from '../types';
@@ -123,58 +124,7 @@ export class SleighScene extends Phaser.Scene {
   }
 
   private createBackdrop(): void {
-    this.add.rectangle(480, 270, 960, 540, 0x080d20).setScrollFactor(0).setDepth(-40);
-
-    for (let index = 0; index < 3; index += 1) {
-      this.add
-        .ellipse(240 + index * 330, 140 + (index % 2) * 40, 420, 58, index === 1 ? 0x2d6f8f : 0x5a4b8c, 0.16)
-        .setScrollFactor(0.04 + index * 0.03)
-        .setDepth(-36);
-    }
-
-    const ridges = [
-      { scroll: 0.12, color: 0x101a35, count: 26, height: 120 },
-      { scroll: 0.28, color: 0x172c52, count: 24, height: 170 },
-      { scroll: 0.5, color: 0x244c78, count: 22, height: 220 },
-    ];
-    for (const ridge of ridges) {
-      for (let index = 0; index < ridge.count; index += 1) {
-        const height = ridge.height + (index % 4) * 22;
-        this.add
-          .triangle(index * 310, 470 - height / 2, 210, height, ridge.color, 0.85)
-          .setScrollFactor(ridge.scroll)
-          .setDepth(-30 + Math.round(ridge.scroll * 10));
-      }
-    }
-
-    this.add
-      .particles(0, 0, 'wind-streak', {
-        x: { min: -40, max: 1080 },
-        y: { min: 90, max: 500 },
-        speedX: { min: -460, max: -280 },
-        speedY: { min: -24, max: 24 },
-        lifespan: 2600,
-        frequency: 42,
-        quantity: 1,
-        alpha: { start: 0.45, end: 0 },
-        scaleX: { min: 1, max: 2.4 },
-      })
-      .setScrollFactor(0)
-      .setDepth(28);
-
-    this.add
-      .particles(0, 0, 'snowflake', {
-        x: { min: 0, max: 960 },
-        y: -8,
-        speedX: { min: -70, max: -20 },
-        speedY: { min: 70, max: 150 },
-        lifespan: 4200,
-        frequency: 55,
-        quantity: 1,
-        alpha: { start: 0.85, end: 0 },
-      })
-      .setScrollFactor(0)
-      .setDepth(30);
+    addSceneBackdrop(this, 'sleigh');
   }
 
   private createPlatforms(): void {
@@ -276,7 +226,10 @@ export class SleighScene extends Phaser.Scene {
   }
 
   private createGoal(): void {
-    this.add.circle(LEVEL.goal.x, LEVEL.goal.y - 4, 58, 0xf2a66a, 0.12).setDepth(7);
+    this.add
+      .image(LEVEL.goal.x, LEVEL.goal.y - 4, 'glow-ember')
+      .setDepth(7)
+      .setAlpha(0.5);
     this.goal = this.physics.add.sprite(LEVEL.goal.x, LEVEL.goal.y, 'sleigh').setDepth(8);
     const body = this.goal.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
@@ -304,13 +257,17 @@ export class SleighScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.platforms);
 
     this.physics.add.overlap(this.player, this.crystals, (_player, item) => {
-      (item as Phaser.Physics.Arcade.Sprite).disableBody(true, true);
+      const sprite = item as Phaser.Physics.Arcade.Sprite;
+      pickupBurst(this, sprite.x, sprite.y, 'aurora');
+      sprite.disableBody(true, true);
       this.crystalsCollected += 1;
       this.emitHud();
     });
 
     this.physics.add.overlap(this.player, this.supplies, (_player, item) => {
-      (item as Phaser.Physics.Arcade.Sprite).disableBody(true, true);
+      const sprite = item as Phaser.Physics.Arcade.Sprite;
+      pickupBurst(this, sprite.x, sprite.y, 'ember');
+      sprite.disableBody(true, true);
       this.suppliesCollected += 1;
       this.emitHud();
     });
@@ -321,6 +278,7 @@ export class SleighScene extends Phaser.Scene {
       if (this.checkpointFlags.has(index)) return;
       this.checkpointFlags.add(index);
       sprite.setTexture('checkpoint-warm');
+      pickupBurst(this, sprite.x, sprite.y - 16, 'ember');
       (sprite.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
       const point = LEVEL.checkpoints[index]!;
       this.lastCheckpoint.set(point.x, point.y + 12);
@@ -452,8 +410,8 @@ export class SleighScene extends Phaser.Scene {
 
     const banner = this.add
       .text(this.goal.x, this.goal.y - 58, 'DELIVERED!', {
-        fontFamily: 'DM Sans, sans-serif',
-        fontSize: '26px',
+        fontFamily: GAME_DISPLAY_FONT,
+        fontSize: '30px',
         color: '#f2a66a',
         fontStyle: 'bold',
       })

@@ -9,7 +9,7 @@
 | Lighting | Flat, no glow | Soft radial glow, window lights |
 | Motion | Heavy snowfall | Light snowfall, chimney smoke |
 
-Typography: **Cormorant Garamond** (display, high-contrast winter serif) + **Manrope** (body, crisp geometric sans). Corners `rounded-2xl`/`1.5rem` panels. Soft shadows, aurora/frost tints, warm ember accents. Icons: one consistent set (Lucide via `lucide-react`) + custom resource icons. Emoji are reserved for game art; UI chrome always uses icons.
+Typography: **Cormorant Garamond** (display, high-contrast winter serif) + **Manrope** (body, crisp geometric sans). Both are self-hosted as Latin WOFF2 in `frontend/public/fonts/` with SIL OFL licence files, preloaded in `index.html`, and reused by Phaser via `src/game/art.ts`. Corners `rounded-2xl`/`1.5rem` panels. Soft shadows, aurora/frost tints, warm ember accents. Icons: one consistent set (Lucide via `lucide-react`) + custom resource icons. Emoji are reserved for game art; UI chrome always uses icons.
 
 ## 2. Asset list (MVP)
 
@@ -28,7 +28,7 @@ Typography: **Cormorant Garamond** (display, high-contrast winter serif) + **Man
 | Phaser sprites | See `07-MINIGAME-PHASER §8` | — | Must (shapes fallback) |
 | `audio/{music-hub,music-trail}.ogg`, `audio/sfx-*.ogg` | Sound | < 500 KB each | Should |
 
-Ambient footage derivatives live in `frontend/public/video/` (not `assets/game/`): `snowfall-conifers`, `frostwood-forest`, `winter-cabin`, and `blizzard-ridge`, each as a muted 5 s MP4 plus a WebP poster. They are decorative only and are recorded in `assets/CREDITS.md`. Do not hotlink Pixabay at runtime.
+Ambient footage derivatives live in `frontend/public/video/` (not `assets/game/`): `snowfall-conifers`, `frostwood-forest`, `winter-cabin`, and `blizzard-ridge`, each as a muted 5 s MP4 plus a WebP poster. They are decorative only and are recorded in `assets/CREDITS.md`. Do not hotlink Pixabay at runtime. Poster paths are shared through `frontend/src/components/sceneAssets.ts`; data-dense screens (dashboard, map, hub, results) use still posters, never video.
 
 All images: **WebP** or optimised PNG, < 300 KB each. Run through `squoosh`/`sharp`.
 
@@ -51,13 +51,13 @@ Use one illustration per structure and fake the stages with CSS:
 | 1 Repaired | none | ice overlay 0% |
 | 2 Warm & Lit | `saturate-125` | warm radial glow + flickering window dots (CSS keyframes) |
 
-Animating the overlay opacity on restore = the "thaw" moment judges remember.
+Animating the overlay opacity on restore = the "thaw" moment judges remember. This is implemented by `StructureScene`: stage 0 is locked/frost-heavy, stage 1 cools toward aurora, stage 2 adds the ember glow, and a successful restore replays an 800 ms ember flash. The component is visual-only; `POST /structures/:id/restore` with `expectedStage` remains the source of truth.
 
 ### Creature silhouette
 Same creature image with `brightness-0 opacity-40` = silhouette. No second file needed.
 
 ### Phaser textures without art
-Generate textures at runtime with `Graphics.generateTexture()` (see `07 §8`). Swap to real sprites later with the same keys.
+Generate textures at runtime with `Graphics.generateTexture()` (see `07 §8`). The current pass adds layered snow/ice/ridge tiles, cloaked Guardian, runner, crate, flag, fox, sleigh, pines, sparks, and glows in `src/game/art.ts`, plus a three-layer parallax backdrop. Texture keys and sprite sizes are unchanged so physics is untouched. Swap to real sprites later with the same keys.
 
 ## 4. Sourcing
 - **Make it:** simple vector illustrations in Figma/Inkscape; consistent outline + flat colour reads as intentional.
@@ -75,5 +75,5 @@ Generate textures at runtime with `Graphics.generateTexture()` (see `07 §8`). S
 - Framer Motion is **not** in the stack; use Tailwind `transition` + a few CSS keyframes (`snowfall`, `pop`, `glow`, `thaw`). Respect `prefers-reduced-motion`.
 - Ambient video is a decorative layer behind high-emotion screens only (landing, auth/setup, expedition brief, settlement hero). It is muted, has no audio or controls, and rests before 5 s so no pause control is required.
 - `AmbientVideo` skips playback for reduced motion, compact viewports, and Save-Data; it pauses when off-screen or when the tab is hidden. The Phaser play screen never uses background video.
-- Reward toast: number count-up 600 ms, resource pill `pop` scale 1 → 1.2 → 1.
+- Reward reveal: XP badge `pop-in`, resource pills stagger by 80 ms; the settlement thaw flash is 800 ms. All honour `prefers-reduced-motion`.
 - Creature reveal: silhouette → flash → full colour with sparkle burst, 1.2 s.

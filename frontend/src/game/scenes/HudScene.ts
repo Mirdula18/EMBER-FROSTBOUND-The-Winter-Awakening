@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { GAME_FONT } from '../art';
 import { EventBus } from '../EventBus';
 import type { HudState } from '../types';
 
@@ -21,15 +22,18 @@ export class HudScene extends Phaser.Scene {
     this.sleigh = this.registry.get('level') === 'sleigh-rush-v1';
     this.add.rectangle(480, 32, 944, 64, this.sleigh ? 0x12152c : 0x07101d, 0.88).setScrollFactor(0).setDepth(100);
     this.add.rectangle(480, 64, 944, 1, 0x7fc5ea, 0.15).setScrollFactor(0).setDepth(100);
+    for (const x of [158, 344]) {
+      this.add.rectangle(x, 32, 1, 36, 0xbcdff2, 0.1).setScrollFactor(0).setDepth(100);
+    }
 
     const label: Phaser.Types.GameObjects.Text.TextStyle = {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: GAME_FONT,
       fontSize: '11px',
       color: '#7fc5ea',
       fontStyle: 'bold',
     };
     const value: Phaser.Types.GameObjects.Text.TextStyle = {
-      fontFamily: 'DM Sans, sans-serif',
+      fontFamily: GAME_FONT,
       fontSize: '17px',
       color: '#f8fbff',
       fontStyle: 'bold',
@@ -58,7 +62,7 @@ export class HudScene extends Phaser.Scene {
           ? 'Auto-running    ·    Space / W / ↑ jump    ·    ← brake    ·    → burst    ·    reach the sleigh'
           : '← → / A D move    ·    Space / W / ↑ jump    ·    reach the fox',
         {
-          fontFamily: 'DM Sans, sans-serif',
+          fontFamily: GAME_FONT,
           fontSize: '12px',
           color: '#bcdff2',
           backgroundColor: '#07101d',

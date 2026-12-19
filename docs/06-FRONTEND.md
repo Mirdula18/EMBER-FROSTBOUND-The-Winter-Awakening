@@ -61,15 +61,15 @@ totals, stages, or reward amounts.
   --color-locked:    #6f8298;
 
   --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
-  --font-body: "Manrope", "DM Sans", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
 }
 
 html, body, #root { height: 100%; }
 body { @apply bg-night-950 text-frost-100 font-body antialiased; }
 ```
-Load Manrope + Cormorant Garamond from Google Fonts in `index.html` (or self-host). Contrast: text-frost-100 on night-950/frost-900 passes WCAG AA.
+Manrope and Cormorant Garamond are self-hosted in `frontend/public/fonts/` (Latin WOFF2 plus SIL OFL licence files) and preloaded in `index.html`. No runtime Google Fonts request is made. Phaser reuses the same stack via `GAME_FONT` / `GAME_DISPLAY_FONT` in `src/game/art.ts`. Contrast: text-frost-100 on night-950/frost-900 passes WCAG AA.
 
-Shared UI primitives live in `src/components/`: `Button`, `Card`, `Badge`, `PageHeader`, `SectionHeading`, `IconTile`, `ResourcePill`, `XPBar`, `EmptyState`, `RewardCelebration`, `AmbientVideo`, and `AppLayout`. Screens should compose these instead of inventing one-off surfaces. `AmbientVideo` is decorative only; it never carries game state and is not used on the Phaser play screen. UI icons come from `lucide-react`; emoji are reserved for game art (companions, creatures, rewards).
+Shared UI primitives live in `src/components/`: `Button`, `Card`, `Badge`, `PageHeader`, `SectionHeading`, `IconTile`, `ResourcePill`, `XPBar`, `EmptyState`, `RewardCelebration`, `AmbientVideo`, `ScenePoster`, `StructureScene`, and `AppLayout`. Screens should compose these instead of inventing one-off surfaces. `AmbientVideo` is decorative only; it never carries game state and is not used on the Phaser play screen. `ScenePoster` supplies faded still art to data-dense screens; `StructureScene` adds the stage-aware cold-to-warm settlement treatment. Poster paths are centralised in `sceneAssets.ts`. UI icons come from `lucide-react`; emoji are reserved for game art (companions, creatures, rewards).
 
 ## 3. App bootstrap
 
@@ -206,10 +206,10 @@ Grid of 5 mission cards (data from `/config.missions` + `snapshot.missions`). Ea
 Story paragraph, objective ("Reach the summit and rescue the stranded creature"), controls legend, rewards preview (first clear vs repeat), companion selector (cosmetic). **Start** → `POST /expeditions/rescue-trail/start` → navigate to `/app/play/rescue-trail` with `{ runId }` in router state.
 
 ### Play
-Mounts `<PhaserGame runId=… />` (see `07-MINIGAME-PHASER.md`). Listens on EventBus for `run-finished` → `POST /complete` → navigate `/app/results` with response. Show "Saving your rescue…" overlay while pending. Pause button + "Leave" (confirm → `completed:false`). On a network error: keep the stats in state and show **Retry** (same `runId`, so it's safe).
+Mounts `<PhaserGame runId=… />` (see `07-MINIGAME-PHASER.md`). The play screen stays video-free; Phaser draws layered runtime textures from `src/game/art.ts`. Listens on EventBus for `run-finished` → `POST /complete` → navigate `/app/results` with response. Show "Saving your rescue…" overlay while pending. Pause button + "Leave" (confirm → `completed:false`). On a network error: keep the stats in state and show **Retry** (same `runId`, so it's safe).
 
 ### Results
-Big "Rescue complete!" / "Trail abandoned", score, crystals, supplies, time, reward list, **creature reveal animation** on first clear ("Snowfox has joined you!"), buttons: **Restore the village** (→ settlement), **Play again**, **Back to map**.
+Big "Rescue complete!" / "Trail abandoned" hero with a faded scene poster, score and time badges, staggered reward reveal, **creature reveal animation** on first clear ("Snowfox has joined you!"), buttons: **Restore the village** (→ settlement), **Play again**, **Back to map**. Values still come only from the server response.
 
 ### Creatures
 Grid: owned cards (art, name, rarity, habitat, lore, bond bar + tier, **Equip**) and undiscovered silhouettes with hint text.
@@ -217,14 +217,14 @@ Grid: owned cards (art, name, rarity, habitat, lore, bond bar + tier, **Equip**)
 ### Settlement (Emberforge Village)
 - Village scene: 3 structure slots on a snowy background.
 - Each structure card: art for current stage (see `13-ASSETS` for CSS-filter fallback), stage name, stage pips (●●○), next cost with have/need per resource (red if short), **Restore** button (disabled + reason if locked/can't afford).
-- Restore success: 800ms "thaw" animation (ice overlay fades, warm glow fades in) + message.
+- Restore success: 800ms "thaw" animation from `StructureScene` (ice overlay fades, warm glow and ember flash rise) on both the card and the hero + message. The server response still decides the new stage.
 - `409 STAGE_CONFLICT` → invalidate snapshot and toast "The village changed — refreshed."
 
 ### Profile
 Attributes bars, achievements grid, last 20 activities (`GET /activities`), sign out, "Your data" note (what we store).
 
 ## 7. Shared components (`src/components/`)
-`Button`, `Card`, `Badge`, `ResourcePill` (icon + count + optional delta), `XPBar`, `Modal`, `Toast` (simple context), `StagePips`, `LockOverlay`, `Snowfall`, `PageHeader`, `EmptyState`, `Spinner`, `ErrorBanner` (maps `ApiRequestError.code` to friendly text).
+`Button`, `Card`, `Badge`, `ResourcePill` (icon + count + optional delta), `XPBar`, `Modal`, `Toast` (simple context), `StagePips`, `LockOverlay`, `Snowfall`, `PageHeader`, `EmptyState`, `Spinner`, `ErrorBanner` (maps `ApiRequestError.code` to friendly text), `AmbientVideo`, `ScenePoster`, `StructureScene`.
 
 ## 8. Error copy map
 | Code | Message shown |

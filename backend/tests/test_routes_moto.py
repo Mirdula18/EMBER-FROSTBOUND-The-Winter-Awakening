@@ -155,7 +155,7 @@ def test_create_me_and_log_activity(api) -> None:
 
 
 def test_full_demo_loop_with_expedition_and_restoration(api, monkeypatch) -> None:
-    from routes import expeditions
+    from routes import expeditions, players
 
     call(
         api,
@@ -176,6 +176,8 @@ def test_full_demo_loop_with_expedition_and_restoration(api, monkeypatch) -> Non
 
     clock = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
     monkeypatch.setattr(expeditions, "utc_now", lambda: clock)
+    # Keep /players/me snapshots on the same frozen date as expedition routes.
+    monkeypatch.setattr(players, "utc_now", lambda: clock)
 
     start = call(api, "/expeditions/rescue-trail/start", "POST")
     assert start["status"] == 201
@@ -296,7 +298,7 @@ def test_full_demo_loop_with_expedition_and_restoration(api, monkeypatch) -> Non
 
 
 def test_sleigh_rush_unlock_rewards_and_repeats(api, monkeypatch) -> None:
-    from routes import expeditions
+    from routes import expeditions, players
 
     call(
         api,
@@ -321,6 +323,8 @@ def test_sleigh_rush_unlock_rewards_and_repeats(api, monkeypatch) -> None:
 
     clock = datetime(2026, 12, 18, 12, 0, tzinfo=UTC)
     monkeypatch.setattr(expeditions, "utc_now", lambda: clock)
+    # Keep /players/me snapshots on the same frozen date as expedition routes.
+    monkeypatch.setattr(players, "utc_now", lambda: clock)
 
     rescue_start = call(api, "/expeditions/rescue-trail/start", "POST")
     clock += timedelta(seconds=30)

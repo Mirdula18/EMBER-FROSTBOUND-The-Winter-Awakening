@@ -7,6 +7,8 @@
 | Manrope | [Google Fonts](https://fonts.google.com/specimen/Manrope) | Manrope contributors | [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/) |
 | Cormorant Garamond | [Google Fonts](https://fonts.google.com/specimen/Cormorant+Garamond) | Christian Thalmann | [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/) |
 
+Self-hosted Latin WOFF2 files live in `frontend/public/fonts/`: `manrope-latin.woff2`, `cormorant-garamond-latin.woff2`, and `cormorant-garamond-latin-italic.woff2`. The matching licence texts are included as `OFL-Manrope.txt` and `OFL-Cormorant-Garamond.txt`. No runtime request is made to Google Fonts.
+
 ## Ambient video derivatives
 
 The local files in `frontend/public/video/` are adapted from Pixabay clips: trimmed to 5 seconds, downscaled, muted, and colour-graded for the "cozy frost" art direction. They are used only as decorative background layers, never redistributed as standalone media.

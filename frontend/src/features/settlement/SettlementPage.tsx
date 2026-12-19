@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -22,6 +22,7 @@ import { IconTile } from '../../components/IconTile';
 import { PageHeader } from '../../components/PageHeader';
 import { ResourcePill } from '../../components/ResourcePill';
 import { SectionHeading } from '../../components/SectionHeading';
+import { StructureScene } from '../../components/StructureScene';
 import { Api, ApiRequestError } from '../../lib/api';
 import { apiErrorMessage } from '../../lib/errors';
 import { snapshotKey, useGameConfig, useSnapshot } from '../../lib/queries';
@@ -56,6 +57,8 @@ export function SettlementPage() {
   const snapshot = useSnapshot();
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [restoreFlash, setRestoreFlash] = useState<{ structureId: StructureId; id: number } | null>(null);
+  const flashId = useRef(0);
   const inventory = snapshot.data?.inventory;
   const villageLit = (snapshot.data?.structures ?? []).some((item) => item.stage > 0);
 
@@ -65,6 +68,8 @@ export function SettlementPage() {
       queryClient.setQueryData(snapshotKey, response.snapshot);
       const friend = response.discoveredCreature ? ` ${response.discoveredCreature.name} has joined you!` : '';
       setNotice({ text: `${response.message}${friend}`, tone: 'ok' });
+      flashId.current += 1;
+      setRestoreFlash({ structureId: response.structure.structureId, id: flashId.current });
     },
     onError: (cause: unknown) => {
       if (cause instanceof ApiRequestError && cause.code === 'STAGE_CONFLICT') {
@@ -90,6 +95,11 @@ export function SettlementPage() {
           poster="/video/winter-cabin.webp"
           tone={villageLit ? 'ember' : 'cold'}
         />
+        {restoreFlash && (
+          <div className="absolute inset-0 isolate">
+            <div key={restoreFlash.id} className="thaw-flash" />
+          </div>
+        )}
         <div className="relative z-10">
           <PageHeader
             eyebrow="Emberforge Village"
@@ -152,6 +162,13 @@ export function SettlementPage() {
           const Icon = STRUCTURE_ICONS[structure.id] ?? Tent;
           return (
             <Card key={structure.id} className="relative overflow-hidden space-y-4 rise-in">
+              <StructureScene
+                structureId={structure.id}
+                stage={stage}
+                locked={state?.locked ?? false}
+                flashKey={restoreFlash?.structureId === structure.id ? restoreFlash.id : undefined}
+                className="absolute inset-0"
+              />
               <div
                 className={`pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full blur-3xl ${
                   lit ? 'bg-ember-500/10' : 'bg-night-950/50'

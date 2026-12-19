@@ -6,6 +6,8 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { IconTile } from '../../components/IconTile';
 import { PageHeader } from '../../components/PageHeader';
+import { ScenePoster } from '../../components/ScenePoster';
+import { REGION_POSTERS } from '../../components/sceneAssets';
 import { useGameConfig, useSnapshot } from '../../lib/queries';
 import type { RegionId } from '../../lib/types';
 
@@ -35,14 +37,6 @@ const GLOW_TONES: Record<'ember' | 'frost' | 'aurora', string> = {
   ember: 'from-ember-500/10',
   frost: 'from-frost-400/10',
   aurora: 'from-aurora-400/10',
-};
-
-const REGION_POSTERS: Record<RegionId, string> = {
-  emberforge: '/video/winter-cabin.webp',
-  frostwood: '/video/frostwood-forest.webp',
-  'blizzard-peaks': '/video/blizzard-ridge.webp',
-  'crystal-lake': '/video/snowfall-conifers.webp',
-  'aurora-sanctuary': '/video/snowfall-conifers.webp',
 };
 
 export function MapPage() {
@@ -75,14 +69,11 @@ export function MapPage() {
 
           return (
             <Card key={region.id} className={`relative overflow-hidden rise-in ${closed ? 'border-frost-400/10' : BORDER_TONES[tone]}`}>
-              <div className="relative -mx-6 -mt-6 mb-5 h-24 overflow-hidden rounded-t-[1.5rem]">
-                <div
-                  aria-hidden="true"
-                  className={`absolute inset-0 bg-cover bg-center ${closed ? 'opacity-25 grayscale' : 'opacity-60'}`}
-                  style={{ backgroundImage: `url(${REGION_POSTERS[region.id]})` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-night-950/95 via-night-950/20 to-transparent" />
-              </div>
+              <ScenePoster
+                src={REGION_POSTERS[region.id]}
+                tone={closed ? 'locked' : 'cold'}
+                className="relative -mx-6 -mt-6 mb-5 h-24 rounded-t-[1.5rem]"
+              />
               <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${closed ? 'from-frost-400/5' : GLOW_TONES[tone]} to-transparent`} />
               <div className="relative flex h-full flex-col">
                 <div className="flex items-start justify-between gap-3">

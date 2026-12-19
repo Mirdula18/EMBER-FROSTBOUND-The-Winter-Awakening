@@ -20,6 +20,7 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { IconTile } from '../../components/IconTile';
 import { ResourcePill } from '../../components/ResourcePill';
+import { ScenePoster } from '../../components/ScenePoster';
 import { SectionHeading } from '../../components/SectionHeading';
 import type { CompleteRunResponse, ResourceId } from '../../lib/types';
 
@@ -62,6 +63,11 @@ export function ResultsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <Card className="relative overflow-hidden border-aurora-400/25 text-center rise-in">
+        <ScenePoster
+          src="/video/frostwood-forest.webp"
+          tone={result.completed ? 'ember' : 'cold'}
+          className="absolute inset-0"
+        />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-aurora-400/15 to-transparent" />
         <div className="pointer-events-none absolute -bottom-20 left-1/2 h-52 w-52 -translate-x-1/2 rounded-full bg-ember-500/10 blur-3xl" />
         <div className="relative space-y-4">
@@ -111,17 +117,21 @@ export function ResultsPage() {
         <Card className="rise-in">
           <SectionHeading title="Rewards" hint="Added to your guardian record." />
           <div className="mt-4 flex flex-wrap gap-2">
-            <Badge tone="ember" className="px-3 py-1.5 text-xs">
-              <Sparkles size={14} aria-hidden="true" />
-              +{reward.xp} XP
-            </Badge>
-            {rewards.map(([name, amount]) => {
+            <div className="pop-in">
+              <Badge tone="ember" className="px-3 py-1.5 text-xs">
+                <Sparkles size={14} aria-hidden="true" />
+                +{reward.xp} XP
+              </Badge>
+            </div>
+            {rewards.map(([name, amount], index) => {
               const Icon = RESOURCE_ICONS[name];
               return (
-                <Badge key={name} tone="aurora" className="px-3 py-1.5 text-xs">
-                  <Icon size={14} aria-hidden="true" />
-                  +{amount} {RESOURCE_LABELS[name]}
-                </Badge>
+                <div key={name} className="pop-in" style={{ animationDelay: `${120 + index * 80}ms` }}>
+                  <Badge tone="aurora" className="px-3 py-1.5 text-xs">
+                    <Icon size={14} aria-hidden="true" />
+                    +{amount} {RESOURCE_LABELS[name]}
+                  </Badge>
+                </div>
               );
             })}
             {rewards.length === 0 && reward.xp === 0 && (

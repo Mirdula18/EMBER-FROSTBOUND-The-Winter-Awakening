@@ -6,6 +6,8 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { IconTile } from '../../components/IconTile';
 import { PageHeader } from '../../components/PageHeader';
+import { ScenePoster } from '../../components/ScenePoster';
+import { DEFAULT_POSTER, MISSION_POSTERS } from '../../components/sceneAssets';
 import { useGameConfig, useSnapshot } from '../../lib/queries';
 
 const GENRE_ICONS: Record<string, LucideIcon> = {
@@ -14,14 +16,6 @@ const GENRE_ICONS: Record<string, LucideIcon> = {
   'Tower defense': Castle,
   'Puzzle / escape room': Puzzle,
   'Time management': Clock,
-};
-
-const MISSION_POSTERS: Record<string, string> = {
-  'rescue-trail': '/video/frostwood-forest.webp',
-  'sleigh-rush': '/video/blizzard-ridge.webp',
-  'workshop-siege': '/video/winter-cabin.webp',
-  'lost-dispatch': '/video/snowfall-conifers.webp',
-  'gift-frenzy': '/video/winter-cabin.webp',
 };
 
 export function GameHubPage() {
@@ -52,14 +46,11 @@ export function GameHubPage() {
 
           return (
             <Card key={mission.id} className={`rise-in ${closed ? 'border-frost-400/10' : 'border-ember-400/25'}`}>
-              <div className="relative -mx-6 -mt-6 mb-5 h-24 overflow-hidden rounded-t-[1.5rem]">
-                <div
-                  aria-hidden="true"
-                  className={`absolute inset-0 bg-cover bg-center ${closed ? 'opacity-25 grayscale' : 'opacity-60'}`}
-                  style={{ backgroundImage: `url(${MISSION_POSTERS[mission.id] ?? '/video/snowfall-conifers.webp'})` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-night-950/95 via-night-950/20 to-transparent" />
-              </div>
+              <ScenePoster
+                src={MISSION_POSTERS[mission.id] ?? DEFAULT_POSTER}
+                tone={closed ? 'locked' : 'cold'}
+                className="relative -mx-6 -mt-6 mb-5 h-24 rounded-t-[1.5rem]"
+              />
               <div className="flex items-start justify-between gap-3">
                 <div className="relative">
                   <IconTile icon={Icon} tone={closed ? 'locked' : 'ember'} size="lg" className={closed ? 'opacity-80' : 'glow-ember'} />

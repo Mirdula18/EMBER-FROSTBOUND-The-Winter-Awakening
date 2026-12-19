@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/manrope-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-latin-italic.woff2") format("woff2");
+}
+
 @theme {
   --color-night-950: #07101d;
   --color-night-900: #0c1728;
@@ -19,7 +43,7 @@
   --color-locked: #6f8298;
 
   --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
-  --font-body: "Manrope", "DM Sans", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
 }
 
 @layer base {
@@ -286,6 +310,31 @@
   animation: ember-pulse 3s ease-in-out infinite;
 }
 
+@keyframes thaw-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  35% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+.thaw-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 70%, rgba(242, 166, 106, 0.45), transparent 65%);
+  animation: thaw-flash 800ms ease-out both;
+}
+
 /* Range control styling for the activity journal. */
 input[type="range"] {
   height: 6px;
@@ -318,7 +367,8 @@ input[type="range"]::-moz-range-thumb {
   .aurora-sky::before,
   .rise-in,
   .pop-in,
-  .ember-pulse {
+  .ember-pulse,
+  .thaw-flash {
     animation: none !important;
   }
 }

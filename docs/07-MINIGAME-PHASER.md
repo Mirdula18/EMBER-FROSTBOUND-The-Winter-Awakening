@@ -135,6 +135,8 @@ If `this.sys.game.device.input.touch`: render 3 semi-transparent buttons (◀ �
 
 **Build gameplay with fallback shapes first (Day 2 morning), swap in art after the loop works.** Generate textures at runtime with `this.make.graphics(...).generateTexture('crystal', 16, 16)` so keys stay the same.
 
+The current art pass still generates every texture at runtime via `src/game/art.ts`. Layers added: `sky-trail`, `sky-sleigh`, `pine`, `spark-frost`, `spark-ember`, `glow-frost`, `glow-ember`; the original keys and sprite dimensions are unchanged. `addSceneBackdrop()` draws the parallax mountains/forest and snow/wind particles, and `pickupBurst()` adds a short decorative flourish on pickups and checkpoints. None of these helpers create bodies, overlaps, timers, or input handling — collision boxes, speeds, coyote/jump-buffer windows, hazard triggers, and goal delays remain defined in the scenes as before. Canvas text uses the self-hosted `Manrope` / `Cormorant Garamond` stack from the same module.
+
 ## 9. Testing the game
 - Debug: `physics.arcade.debug = import.meta.env.DEV && location.search.includes('debug')`.
 - Dev shortcut (dev builds only): press `G` to teleport to the goal — speeds up integration testing. It is guarded by `import.meta.env.DEV`. (The server still enforces ≥ 25 s elapsed.)

@@ -29,7 +29,9 @@ import { EmptyState } from '../../components/EmptyState';
 import { IconTile } from '../../components/IconTile';
 import { PageHeader } from '../../components/PageHeader';
 import { ResourcePill } from '../../components/ResourcePill';
+import { ScenePoster } from '../../components/ScenePoster';
 import { SectionHeading } from '../../components/SectionHeading';
+import { DEFAULT_POSTER, MISSION_POSTERS, STRUCTURE_POSTERS } from '../../components/sceneAssets';
 import { XPBar } from '../../components/XPBar';
 import { Api } from '../../lib/api';
 import { useGameConfig, useSnapshot } from '../../lib/queries';
@@ -78,6 +80,7 @@ export function DashboardPage() {
 
   const { profile, inventory, today, structures, missions, achievements, nextGoal, welcomeBack } = snapshot.data;
   const unlocked = achievements.filter((item) => item.unlocked).length;
+  const villageLit = structures.some((item) => item.stage > 0);
   const playableMissions = missions.filter(
     (item) => config.data?.missions.find((mission) => mission.id === item.missionId)?.playable,
   );
@@ -111,6 +114,11 @@ export function DashboardPage() {
       />
 
       <Card className="relative overflow-hidden border-aurora-400/20 rise-in">
+        <ScenePoster
+          src={villageLit ? STRUCTURE_POSTERS.cabin : '/video/frostwood-forest.webp'}
+          tone={villageLit ? 'ember' : 'cold'}
+          className="absolute inset-0"
+        />
         <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-aurora-400/10 blur-3xl" />
         <div className="relative grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
           <div className="relative">
@@ -194,8 +202,13 @@ export function DashboardPage() {
       </div>
 
       {nextMission && nextMissionConfig && (
-        <Card className="flex flex-wrap items-center justify-between gap-5 border-aurora-400/20 rise-in">
-          <div className="flex items-start gap-4">
+        <Card className="relative overflow-hidden flex flex-wrap items-center justify-between gap-5 border-aurora-400/20 rise-in">
+          <ScenePoster
+            src={MISSION_POSTERS[nextMission.missionId] ?? DEFAULT_POSTER}
+            tone={nextMission.status === 'LOCKED' ? 'locked' : 'cold'}
+            className="absolute inset-0"
+          />
+          <div className="relative flex items-start gap-4">
             <IconTile icon={Route} tone="aurora" size="lg" className="hidden shrink-0 sm:inline-flex" />
             <div>
               <p className="eyebrow text-aurora-400">Next adventure</p>
@@ -210,11 +223,11 @@ export function DashboardPage() {
             </div>
           </div>
           {nextMission.status !== 'LOCKED' ? (
-            <Link to={`/app/expedition/${nextMission.missionId}`}>
+            <Link to={`/app/expedition/${nextMission.missionId}`} className="relative z-10">
               <Button className="px-5 py-3">Open adventure <ArrowRight size={16} aria-hidden="true" /></Button>
             </Link>
           ) : (
-            <Link to="/app/log"><Button variant="secondary" className="px-5 py-3">Log activity</Button></Link>
+            <Link to="/app/log" className="relative z-10"><Button variant="secondary" className="px-5 py-3">Log activity</Button></Link>
           )}
         </Card>
       )}
