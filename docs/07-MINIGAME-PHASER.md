@@ -1,4 +1,4 @@
-# 07 — Mini-games: Rescue Trail and Sleigh Rush (Phaser 3)
+# 07 — Mini-games: five playable adventures (Phaser 3)
 
 ## 1. Goal
 A short (60–120 s) 2D side-scrolling platformer. The Guardian crosses **three sections** — Forest Approach → Ice Cave → Summit — collecting crystals and rescue supplies, avoiding hazards, and reaching the stranded creature (Snowfox) at the summit.
@@ -8,7 +8,7 @@ It must be **finishable on the first try by a non-gamer judge** in under 2 minut
 ## 2. Tech
 - Phaser **3.x** (`npm i phaser@3`), **Arcade Physics**, gravity y = 900.
 - Canvas: 960 × 540 logical, `Scale.FIT`, `autoCenter: CENTER_BOTH`, `pixelArt: true` if using pixel art.
-- Levels defined in **JSON** (`src/game/levels/rescue-trail.json`, `src/game/levels/sleigh-rush.json`) — no Tiled required. `PreloadScene` starts `TrailScene` for Rescue Trail and the dedicated `SleighScene` auto-runner for Sleigh Rush, using the `level` registry value set by `PhaserGame`. Textures are generated at runtime in `PreloadScene`.
+- Levels defined in **JSON** (`src/game/levels/rescue-trail.json`, `src/game/levels/sleigh-rush.json`) — no Tiled required. The three Emberforge games are self-contained scenes. `PreloadScene` maps the `level` registry value (set by `PhaserGame`) to one of five scenes. Textures are generated at runtime in `PreloadScene`.
 - Assets loaded from `${VITE_ASSET_BASE_URL}game/…`; call `this.load.setCORS('anonymous')` when the base URL is CloudFront.
 
 ## 3. Files
@@ -20,10 +20,13 @@ src/game/
 ├── levels/rescue-trail.json
 ├── levels/sleigh-rush.json
 └── scenes/
-    ├── PreloadScene.ts  // generates textures, starts the selected game scene
-    ├── TrailScene.ts    // Rescue Trail platformer: world, player, hazards, pickups, checkpoints, goal
-    ├── SleighScene.ts   // Sleigh Rush auto-runner: constant motion, drifts, wind, crates, sleigh goal
-    └── HudScene.ts      // mode-aware labels, supplies x/3, timer, pause (runs in parallel)
+    ├── PreloadScene.ts       // generates textures, starts the selected game scene
+    ├── TrailScene.ts         // Rescue Trail platformer: world, player, hazards, pickups, checkpoints, goal
+    ├── SleighScene.ts        // Sleigh Rush auto-runner: constant motion, drifts, wind, crates, sleigh goal
+    ├── WorkshopSiegeScene.ts // 3-wave lane defence: place sentries, auto-fire, door health
+    ├── LostDispatchScene.ts  // growing rune-sequence memory puzzle with 3 mistakes allowed
+    ├── GiftFrenzyScene.ts    // drag gifts into matching bins before they fall
+    └── HudScene.ts           // mode-aware labels, supplies x/3, timer, pause (runs in parallel)
 ```
 
 ## 4. React ⇄ Phaser bridge
@@ -116,6 +119,20 @@ Coordinates are top-left for platforms (`w`,`h` in px) and centres for everythin
 | Timer | Starts on first input; shown in HUD; `clientTimeMs` sent but server time is authoritative. |
 | Camera | `startFollow(player, true, 0.1, 0.1)`, bounds = world. Parallax background: 3 layers (`scrollFactor` 0.1, 0.3, 0.6). |
 | Snow | Particle emitter fixed to camera (`setScrollFactor(0)`), light snowfall. |
+
+## 6b. Emberforge mini games
+
+All three use the same 960×540 canvas, `addSceneBackdrop()` variants (`workshop`, `dispatch`, `gift`), and the same `hud-update` / `run-finished` bridge. They honour `pause-request`, `resume-request`, `quit-request`, and `sfx-muted`, never call the API, and keep stats inside the shared caps (0–12 crystals, 0–3 supplies, 0–2 checkpoints). A clean finish is held until 30 s of play have elapsed so the server's 25 s minimum never rejects a fast clear; leaving a trail emits immediately.
+
+| Level | Scene | Input | Success | Failure |
+|---|---|---|---|---|
+| `workshop-siege-v1` | `WorkshopSiegeScene` | Click a lane (or keys 1/2/3) to place up to 5 snow sentries | Clear 3 waves of 6/8/10 toys with the door still standing | Door takes 5 breaches |
+| `lost-dispatch-v1` | `LostDispatchScene` | Watch the rune signal, then click the buttons in order | Repeat 5 growing sequences | 3 mistakes |
+| `gift-frenzy-v1` | `GiftFrenzyScene` | Drag falling gifts into the matching Toy / Book / Cocoa bin | Sort 12 gifts | 5 misses |
+
+`HudScene` picks labels and hints from the level id; counters stay `x / 12` and `x / 3` so the HUD contract is unchanged. Reward profiles come from `game_config.py` via `/config` and are mirrored by the local mock.
+
+The Lost Dispatch plays synthesized tones from `src/game/audio.ts`: four distinct rune pitches during signal playback and player input, a chime on a correct round, a low static buzz on a mistake, and short win/lose stingers. The helper uses the Web Audio API, so there are no audio files or network requests, and it honours the same `sfx-muted` event as the Mute button (the button state is restored from the helper on remount). Audio stays silent if the browser has not yet unlocked it.
 
 ## 7. Touch controls (Should)
 If `this.sys.game.device.input.touch`: render 3 semi-transparent buttons (◀ ▶ ⤒) in `HudScene` bottom corners; map `pointerdown/up` to the same input flags.

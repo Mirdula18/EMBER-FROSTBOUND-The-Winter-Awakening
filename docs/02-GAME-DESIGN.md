@@ -131,7 +131,7 @@ Attributes (`exploration`, `agility`, `traversal`, `construction`, `bonding`) ar
 |---|---|
 | Cabin → 1 | Achievement *Hearthkeeper*; dashboard settlement art thaws. |
 | Cabin → 2 | Windows glow; snow particles slow down on the dashboard. |
-| Workshop → 1 | Hub card "Workshop Under Siege" switches text to "Workshop rebuilt — siege mission coming soon". |
+| Workshop → 1 | Hub card "Workshop Under Siege" celebrates the rebuilt workshop; the siege mission itself opens after Sleigh Rush. |
 | Sanctuary → 1 | **Frost Owl discovered** (2nd creature). |
 | Sanctuary → 2 | Sanctuary shows all discovered creatures idling. |
 
@@ -169,9 +169,9 @@ On discovery the creature is **auto-equipped** if none is equipped.
 |---|---|---|---|---|---|
 | `rescue-trail` | **Frozen North Rescue Trail** | Platformer / adventure | Cross the frozen forest and ice caves to rescue a stranded creature. | Crystals, warmstone, Snowfox | ✅ **Playable** |
 | `sleigh-rush` | **Sleigh Rush** | Auto-runner / ridge sprint | The sleigh runs itself. Jump snowdrifts, dodge the blizzard, and carry emergency supplies across Blizzard Peaks after the first rescue opens the pass. | Timber, guild tokens | ✅ **Playable** (after first Rescue Trail clear) |
-| `workshop-siege` | Workshop Under Siege | Tower defense | Protect the toy workshop from rogue wind-up toys. | Timber, workshop parts | 🔒 Coming soon |
-| `lost-dispatch` | The Lost Dispatch | Puzzle / escape room | Decode clues to restore the winter dispatch system. | Knowledge scroll | 🔒 Coming soon (stretch: 1 room) |
-| `gift-frenzy` | Gift Factory Frenzy | Time management | Sort, wrap, and load gifts before the festival sleigh leaves. | Festival tokens | 🔒 Coming soon |
+| `workshop-siege` | **Workshop Under Siege** | Tower defense | Place up to 5 snow sentries in three lanes and protect the toy workshop from rogue wind-up toys across 3 waves. | Timber, warmstone, guild tokens | ✅ **Playable** (after first Sleigh Rush clear) |
+| `lost-dispatch` | **The Lost Dispatch** | Puzzle / escape room | Watch a growing rune signal and repeat it to restore the frozen winter dispatch. 3 mistakes end the attempt. | Crystal, guild tokens | ✅ **Playable** (after first Workshop Siege clear) |
+| `gift-frenzy` | **Gift Factory Frenzy** | Time management | Drag falling gifts into the matching sleigh bins. Sort 12 gifts before 5 misses. | Timber, guild tokens | ✅ **Playable** (after first Lost Dispatch clear) |
 
 Each card shows: art, title, 1-line "why it matters to the kingdom", reward icons, status badge (`Playable` / `Locked` / `Completed ✓` / `Coming soon`), recommended level, and a Play action only when the server says the mission is open. Locked cards show the real unlock requirement and no Play action.
 
@@ -196,6 +196,41 @@ Unlocks when `rescue-trail` has been cleared at least once.
 | Not completed (quit/fail) | 0 | 0 | 0 | 0 | Run closed |
 
 **Score (server-computed):** `crystals × 150 + supplies × 200 + max(0, 90 − seconds) × 6`. Reward profiles are per mission; the client never sends XP or resource amounts.
+
+### Workshop Under Siege rewards
+Unlocks when `sleigh-rush` has been cleared at least once. Three waves of 6/8/10 toys; the door tolerates 5 breaches.
+
+| Case | XP | Crystal | Timber | Warmstone | Guild Tokens |
+|---|---|---|---|---|---|
+| **First clear** | 45 | 0 | 3 | 1 | 4 |
+| **Repeat clear** (max 3 rewarded / UTC day, per mission) | 12 | 0 | 0 | 0 | 2 |
+| Repeat beyond daily limit / not completed | 0 | 0 | 0 | 0 | 0 |
+
+**Score (server-computed):** `crystals × 100 + supplies × 250 + max(0, 100 − seconds) × 5`.
+
+### The Lost Dispatch rewards
+Unlocks when `workshop-siege` has been cleared at least once. Five growing signals; 3 mistakes end the attempt.
+
+| Case | XP | Crystal | Guild Tokens |
+|---|---|---|---|
+| **First clear** | 45 | floor(collected / 2) | 5 |
+| **Repeat clear** (max 3 rewarded / UTC day, per mission) | 12 | floor(collected / 3) | 1 |
+| Repeat beyond daily limit / not completed | 0 | 0 | 0 |
+
+**Score (server-computed):** `crystals × 80 + supplies × 350 + max(0, 120 − seconds) × 4`.
+
+### Gift Factory Frenzy rewards
+Unlocks when `lost-dispatch` has been cleared at least once. Sort 12 gifts into matching bins before 5 misses.
+
+| Case | XP | Timber | Guild Tokens |
+|---|---|---|---|
+| **First clear** | 45 | 2 | 6 |
+| **Repeat clear** (max 3 rewarded / UTC day, per mission) | 12 | 0 | 2 |
+| Repeat beyond daily limit / not completed | 0 | 0 | 0 |
+
+**Score (server-computed):** `crystals × 90 + supplies × 300 + max(0, 100 − seconds) × 5`.
+
+All three report stats through the same capped fields (`crystalsCollected` 0–12, `suppliesCollected` 0–3, `checkpointsReached` 0–2). The server alone computes score and rewards.
 
 ### Run validation
 | Check | Rule |

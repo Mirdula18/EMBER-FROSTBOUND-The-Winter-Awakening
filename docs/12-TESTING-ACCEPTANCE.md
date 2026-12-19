@@ -19,7 +19,7 @@
 | A13 | Restore | Settlement → Cabin → Restore | Cabin → Repaired, timber −6, art changes |
 | A14 | Insufficient | Try Workshop with too little | Clear "need X more" message; inventory unchanged |
 | A15 | Stage conflict | Two tabs open; restore cabin in tab 1; restore in tab 2 | Tab 2 shows "village changed — refreshed", no double spend |
-| A16 | Locked previews | Open Hub and Map | 2 playable adventures; 3 hub cards + 3 regions clearly "Coming soon"; no Play button for locked/preview cards |
+| A16 | Locked chain | Open Hub and Map | 5 adventure cards; the next locked mission shows its real unlock text and no Play button; Crystal Lake and Aurora Sanctuary stay "Coming soon" |
 | A17 | Auth isolation | Sign in as user B | Sees only B's data |
 | A18 | No token | `curl $API/players/me` without header | 401 |
 | A19 | Responsive | Chrome devtools 375 × 812 and 1280 × 800 | All screens usable; no horizontal scroll (game may letterbox) |
@@ -27,8 +27,11 @@
 | A21 | No decay | Wait / reload next day | Nothing lost |
 | A22 | Game cleanup | Start game → navigate to Dashboard → back to Play | Exactly one canvas; no double audio |
 | A23 | Sleigh Rush | After first Rescue Trail clear → Map → Blizzard Peaks → Sleigh Rush → Start → ride to the sleigh | Dedicated auto-runner loads (sled moves on its own, jump/brake/burst controls); first clear grants timber + guild tokens, no crystal, no creature; Blizzard Peaks stays open after refresh |
+| A24 | Workshop Under Siege | After Sleigh Rush clear → Hub → Workshop Under Siege → Start → place sentries and clear 3 waves | Lane defence scene loads; first clear grants timber, warmstone and guild tokens, no crystal; no Play button before Sleigh Rush is cleared |
+| A25 | The Lost Dispatch | After Workshop clear → Start → repeat 5 rune signals | Puzzle scene loads; first clear grants crystal and guild tokens; a third mistake ends the attempt with no punishment copy |
+| A26 | Gift Factory Frenzy | After Dispatch clear → Start → drag 12 gifts into matching bins | Sorting scene loads; first clear grants timber and guild tokens; stats stay within 12 crystals / 3 supplies / 2 checkpoints |
 
-**Demo gate:** A1–A4, A8, A9, A12, A13, A16, A23 must pass on the final deployment. All others should pass.
+**Demo gate:** A1–A4, A8, A9, A12, A13, A16, A23–A26 must pass on the final deployment. All others should pass.
 
 ## 2. Backend unit tests (pytest)
 
@@ -48,17 +51,23 @@
 - level_for(0)=1, 99→1, 100→2, 249→2, 250→3, 2700→10, 99999→10
 - bond_tier boundaries 0/24/25/49/50/74/75/99/100
 
-`tests/test_mission.py`
+`tests/test_rewards.py`
 - score(9 crystals, 3 supplies, 74 s) = 900 + 750 + 230 = 1880
 - Sleigh Rush score(8 crystals, 3 supplies, 40 s) = 1200 + 600 + 300 = 2100
 - first clear reward includes snowfox; repeat with 0 left → zeros
 - Sleigh Rush first clear grants timber + guild tokens and no creature
+- three new missions use their own score profiles and stay inside existing resources
+
+`tests/test_game_config.py`
+- all five missions playable, each with a `byMission` reward profile and `level`
+- unlock chain `rescue-trail → sleigh-rush → workshop-siege → lost-dispatch → gift-frenzy`
 
 `tests/test_snapshot.py`
 - fresh profile fixture → nextGoal "Log any activity…", frostwood LOCKED, rescue-trail LOCKED
 - after one activity → frostwood AVAILABLE, rescue-trail AVAILABLE
 - cabin stage 0 + 6 timber → canAfford True, nextGoal mentions cabin
 - sanctuary locked until snowfox owned
+- new missions unlock one after another; Emberforge opens with its first playable mission
 - achievements computed correctly
 
 `tests/test_routes_moto.py` (with `moto.mock_aws`)
@@ -72,7 +81,7 @@ Run: `cd backend && PYTHONPATH=src pytest -q`
 
 ## 3. Frontend checks
 - `npm run build` must pass (TypeScript strict).
-- `npm run lint` (ESLint from the Vite template).
+- `npm run lint` (oxlint).
 - Optional: Vitest for `estimateReward()` preview helper to match backend numbers for the same inputs.
 
 ## 4. Manual QA script (SYS runs before freeze, ~20 min)

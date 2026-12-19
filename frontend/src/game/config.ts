@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
+import { GiftFrenzyScene } from './scenes/GiftFrenzyScene';
 import { HudScene } from './scenes/HudScene';
+import { LostDispatchScene } from './scenes/LostDispatchScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { SleighScene } from './scenes/SleighScene';
 import { TrailScene } from './scenes/TrailScene';
+import { WorkshopSiegeScene } from './scenes/WorkshopSiegeScene';
 
 export function makeGameConfig(parent: HTMLElement): Phaser.Types.Core.GameConfig {
   return {
@@ -25,6 +28,14 @@ export function makeGameConfig(parent: HTMLElement): Phaser.Types.Core.GameConfi
       height: 540,
     },
     render: { antialias: true },
-    scene: [PreloadScene, TrailScene, SleighScene, HudScene],
+    scene: [
+      PreloadScene,
+      TrailScene,
+      SleighScene,
+      WorkshopSiegeScene,
+      LostDispatchScene,
+      GiftFrenzyScene,
+      HudScene,
+    ],
   };
 }

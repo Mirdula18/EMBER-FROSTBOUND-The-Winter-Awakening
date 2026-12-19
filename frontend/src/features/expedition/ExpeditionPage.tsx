@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import {
   ArrowLeft,
+  Castle,
   Clock3,
   Flame,
   Compass,
@@ -9,6 +10,8 @@ import {
   Gem,
   LockKeyhole,
   MountainSnow,
+  Package,
+  Puzzle,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -41,6 +44,41 @@ const SLEIGH_BRIEF: BriefItem[] = [
   { icon: Footprints, title: 'Take your time', description: 'Falls return you to the last flag. Nothing is lost.' },
 ];
 
+const WORKSHOP_BRIEF: BriefItem[] = [
+  { icon: Castle, title: 'Hold the workshop', description: 'Place snow sentries in three lanes and stop the rogue toys before they reach the door.' },
+  { icon: Flag, title: 'Clear the waves', description: 'Each wave you survive becomes progress. The door has five hits of cushion.' },
+  { icon: Footprints, title: 'Take your time', description: 'No lives to lose. If the door falls, you can try a new defence.' },
+];
+
+const DISPATCH_BRIEF: BriefItem[] = [
+  { icon: Puzzle, title: 'Read the signal', description: 'Watch the runes light up, then repeat the pattern to recover the dispatch.' },
+  { icon: Gem, title: 'Five messages', description: 'Every correct reply restores more of the frozen signal.' },
+  { icon: Footprints, title: 'Take your time', description: 'Static never punishes you for long. You can replay the signal and try again.' },
+];
+
+const GIFT_BRIEF: BriefItem[] = [
+  { icon: Package, title: 'Sort the gifts', description: 'Drag each falling gift into the sleigh bin that matches its colour.' },
+  { icon: Flag, title: 'Fill the sleigh', description: 'Twelve sorted gifts load the festival sleigh. Five misses and it leaves early.' },
+  { icon: Footprints, title: 'Take your time', description: 'A missed gift is just a retry, never a lost item or a lost reward.' },
+];
+
+const BRIEFS: Record<string, BriefItem[]> = {
+  'rescue-trail': RESCUE_BRIEF,
+  'sleigh-rush': SLEIGH_BRIEF,
+  'workshop-siege': WORKSHOP_BRIEF,
+  'lost-dispatch': DISPATCH_BRIEF,
+  'gift-frenzy': GIFT_BRIEF,
+};
+
+type AmbientTone = 'cold' | 'aurora' | 'ember' | 'storm';
+const AMBIENT: Record<string, { src: string; poster: string; tone: AmbientTone }> = {
+  'rescue-trail': { src: '/video/frostwood-forest.mp4', poster: '/video/frostwood-forest.webp', tone: 'aurora' },
+  'sleigh-rush': { src: '/video/blizzard-ridge.mp4', poster: '/video/blizzard-ridge.webp', tone: 'storm' },
+  'workshop-siege': { src: '/video/winter-cabin.mp4', poster: '/video/winter-cabin.webp', tone: 'ember' },
+  'lost-dispatch': { src: '/video/snowfall-conifers.mp4', poster: '/video/snowfall-conifers.webp', tone: 'cold' },
+  'gift-frenzy': { src: '/video/winter-cabin.mp4', poster: '/video/winter-cabin.webp', tone: 'ember' },
+};
+
 export function ExpeditionPage() {
   const { missionId = '' } = useParams<{ missionId: string }>();
   const navigate = useNavigate();
@@ -48,7 +86,8 @@ export function ExpeditionPage() {
   const snapshot = useSnapshot();
 
   const mission = config.data?.missions.find((item) => item.id === missionId);
-  const brief = missionId === 'sleigh-rush' ? SLEIGH_BRIEF : RESCUE_BRIEF;
+  const brief = BRIEFS[missionId] ?? RESCUE_BRIEF;
+  const ambient = AMBIENT[missionId] ?? AMBIENT['rescue-trail']!;
   const missionState = snapshot.data?.missions.find((item) => item.missionId === missionId);
   const region = config.data?.regions.find((item) => item.id === mission?.region);
   const regionState = snapshot.data?.regions.find((item) => item.regionId === mission?.region);
@@ -93,11 +132,7 @@ export function ExpeditionPage() {
       </Link>
 
       <Card className="relative min-h-[26rem] overflow-hidden rise-in">
-        <AmbientVideo
-          src={missionId === 'sleigh-rush' ? '/video/blizzard-ridge.mp4' : '/video/frostwood-forest.mp4'}
-          poster={missionId === 'sleigh-rush' ? '/video/blizzard-ridge.webp' : '/video/frostwood-forest.webp'}
-          tone={missionId === 'sleigh-rush' ? 'storm' : 'aurora'}
-        />
+        <AmbientVideo src={ambient.src} poster={ambient.poster} tone={ambient.tone} />
         <div className="relative z-10">
           <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-ember-500/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-aurora-400/10 blur-3xl" />

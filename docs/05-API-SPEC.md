@@ -158,14 +158,21 @@ Static game catalog so the UI can render costs, previews, lore.
     "score": { "perCrystal": 100, "perSupply": 250, "parSeconds": 120, "perSecondUnderPar": 5 },
     "byMission": {
       "rescue-trail": { "firstClear": { "xp": 50, "crystalMultiplier": 1, "crystalDivisor": 1, "resources": { "warmstone": 2, "guildTokens": 5 } }, "repeat": { "xp": 15, "crystalMultiplier": 1, "crystalDivisor": 2, "resources": { "guildTokens": 1 } }, "score": { "perCrystal": 100, "perSupply": 250, "parSeconds": 120, "perSecondUnderPar": 5 } },
-      "sleigh-rush": { "firstClear": { "xp": 40, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "timber": 4, "guildTokens": 8 } }, "repeat": { "xp": 12, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "guildTokens": 2 } }, "score": { "perCrystal": 150, "perSupply": 200, "parSeconds": 90, "perSecondUnderPar": 6 } }
+      "sleigh-rush": { "firstClear": { "xp": 40, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "timber": 4, "guildTokens": 8 } }, "repeat": { "xp": 12, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "guildTokens": 2 } }, "score": { "perCrystal": 150, "perSupply": 200, "parSeconds": 90, "perSecondUnderPar": 6 } },
+      "workshop-siege": { "firstClear": { "xp": 45, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "timber": 3, "warmstone": 1, "guildTokens": 4 } }, "repeat": { "xp": 12, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "guildTokens": 2 } }, "score": { "perCrystal": 100, "perSupply": 250, "parSeconds": 100, "perSecondUnderPar": 5 } },
+      "lost-dispatch": { "firstClear": { "xp": 45, "crystalMultiplier": 1, "crystalDivisor": 2, "resources": { "guildTokens": 5 } }, "repeat": { "xp": 12, "crystalMultiplier": 1, "crystalDivisor": 3, "resources": { "guildTokens": 1 } }, "score": { "perCrystal": 80, "perSupply": 350, "parSeconds": 120, "perSecondUnderPar": 4 } },
+      "gift-frenzy": { "firstClear": { "xp": 45, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "timber": 2, "guildTokens": 6 } }, "repeat": { "xp": 12, "crystalMultiplier": 0, "crystalDivisor": 1, "resources": { "guildTokens": 2 } }, "score": { "perCrystal": 90, "perSupply": 300, "parSeconds": 100, "perSecondUnderPar": 5 } }
     }
   },
   "missions": [
     { "id": "rescue-trail", "title": "Frozen North Rescue Trail", "genre": "Platformer / adventure", "region": "frostwood", "playable": true, "recommendedLevel": 1, "pitch": "…", "rewardTypes": ["crystal", "warmstone", "guildTokens", "creature"], "level": "rescue-trail-v1", "unlock": { "kind": "activity", "count": 1, "label": "Log any activity to open Frostwood Forest." }, "creature": "snowfox" },
-    { "id": "sleigh-rush", "title": "Sleigh Rush", "genre": "Frost trail sprint", "region": "blizzard-peaks", "playable": true, "recommendedLevel": 1, "pitch": "…", "rewardTypes": ["timber", "guildTokens"], "level": "sleigh-rush-v1", "unlock": { "kind": "mission", "id": "rescue-trail", "clears": 1, "label": "Clear the Rescue Trail to open Blizzard Peaks." }, "creature": null }
+    { "id": "sleigh-rush", "title": "Sleigh Rush", "genre": "Frost trail sprint", "region": "blizzard-peaks", "playable": true, "recommendedLevel": 1, "pitch": "…", "rewardTypes": ["timber", "guildTokens"], "level": "sleigh-rush-v1", "unlock": { "kind": "mission", "id": "rescue-trail", "clears": 1, "label": "Clear the Rescue Trail to open Blizzard Peaks." }, "creature": null },
+    { "id": "workshop-siege", "title": "Workshop Under Siege", "genre": "Tower defense", "region": "emberforge", "playable": true, "recommendedLevel": 2, "pitch": "…", "rewardTypes": ["timber", "warmstone", "guildTokens"], "level": "workshop-siege-v1", "unlock": { "kind": "mission", "id": "sleigh-rush", "clears": 1, "label": "Clear Sleigh Rush to defend the workshop." }, "creature": null },
+    { "id": "lost-dispatch", "title": "The Lost Dispatch", "genre": "Puzzle / escape room", "region": "emberforge", "playable": true, "recommendedLevel": 2, "pitch": "…", "rewardTypes": ["crystal", "guildTokens"], "level": "lost-dispatch-v1", "unlock": { "kind": "mission", "id": "workshop-siege", "clears": 1, "label": "Defend the workshop to uncover the lost dispatch." }, "creature": null },
+    { "id": "gift-frenzy", "title": "Gift Factory Frenzy", "genre": "Time management", "region": "emberforge", "playable": true, "recommendedLevel": 2, "pitch": "…", "rewardTypes": ["timber", "guildTokens"], "level": "gift-frenzy-v1", "unlock": { "kind": "mission", "id": "lost-dispatch", "clears": 1, "label": "Recover the dispatch to open the gift factory." }, "creature": null }
   ],
   "regions": [
+    { "id": "emberforge", "name": "Emberforge Village", "lore": "…", "comingSoon": false },
     { "id": "frostwood", "name": "Frostwood Forest", "lore": "…", "comingSoon": false },
     { "id": "blizzard-peaks", "name": "Blizzard Peaks", "lore": "…", "comingSoon": false }
   ]
@@ -214,8 +221,8 @@ Response `201`:
 Convenience alias returning `{ regions, structures, missions }` from the snapshot. (Frontend may just use the snapshot.)
 
 ### `POST /expeditions/{missionId}/start`
-`rescue-trail` and `sleigh-rush` are playable. Other IDs → `403 LOCKED`. A locked mission or its region → `403 LOCKED` with the mission's unlock label. `sleigh-rush` unlocks after `rescue-trail` has been cleared once.
-Response `201`: `{ "runId": "01JFAB…", "startedAt": "…", "level": "rescue-trail-v1" | "sleigh-rush-v1" }`
+All five IDs in `MissionId` are playable once their unlock is met. Other IDs → `403 LOCKED`. A locked mission or its region → `403 LOCKED` with the mission's unlock label. Unlock chain: `rescue-trail` (after 1 activity) → `sleigh-rush` (after 1 Rescue Trail clear) → `workshop-siege` → `lost-dispatch` → `gift-frenzy` (each after 1 clear of the previous mission). A region opens when any mission in it opens.
+Response `201`: `{ "runId": "01JFAB…", "startedAt": "…", "level": "rescue-trail-v1" | "sleigh-rush-v1" | "workshop-siege-v1" | "lost-dispatch-v1" | "gift-frenzy-v1" }`
 
 ### `POST /expeditions/{missionId}/complete`
 Request:

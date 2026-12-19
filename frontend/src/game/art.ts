@@ -311,16 +311,31 @@ export function generateGameTextures(scene: Phaser.Scene): void {
   glow('glow-ember', 0xf2a66a);
 }
 
-export type BackdropVariant = 'trail' | 'sleigh';
+export type BackdropVariant = 'trail' | 'sleigh' | 'workshop' | 'dispatch' | 'gift';
 
 /** Parallax winter scenery. Purely visual: no bodies, overlaps, or input are created here. */
 export function addSceneBackdrop(scene: Phaser.Scene, variant: BackdropVariant): void {
   const sleigh = variant === 'sleigh';
+  const workshop = variant === 'workshop' || variant === 'gift';
+  const dispatch = variant === 'dispatch';
   scene.add.image(480, 270, sleigh ? 'sky-sleigh' : 'sky-trail').setScrollFactor(0).setDepth(-60);
+
+  if (workshop) {
+    scene.add.rectangle(480, 270, 960, 540, 0x2a160d, 0.18).setScrollFactor(0).setDepth(-59);
+    scene.add.circle(760, 120, 90, 0xffb36b, 0.08).setScrollFactor(0).setDepth(-58);
+  }
+  if (dispatch) {
+    scene.add.rectangle(480, 270, 960, 540, 0x081a2a, 0.2).setScrollFactor(0).setDepth(-59);
+    scene.add.circle(480, 150, 120, 0x8fd3ff, 0.06).setScrollFactor(0).setDepth(-58);
+  }
 
   const ridgeColors = sleigh
     ? [0x101a35, 0x172c52, 0x244c78]
-    : [0x0c1728, 0x123653, 0x1d5b85];
+    : workshop
+      ? [0x1a1418, 0x2a2230, 0x4a3a3a]
+      : dispatch
+        ? [0x08131f, 0x10263d, 0x1d4263]
+        : [0x0c1728, 0x123653, 0x1d5b85];
   const layers = [
     { scroll: 0.1, baseY: 385, height: 120, alpha: 0.55, scale: 0.5 },
     { scroll: 0.25, baseY: 440, height: 170, alpha: 0.7, scale: 0.68 },
@@ -379,8 +394,8 @@ export function addSceneBackdrop(scene: Phaser.Scene, variant: BackdropVariant):
 }
 
 /** Short decorative flourish when a pickup or checkpoint is claimed. */
-export function pickupBurst(scene: Phaser.Scene, x: number, y: number, tone: Tone): void {
-  const color = BURST_COLORS[tone];
+export function pickupBurst(scene: Phaser.Scene, x: number, y: number, tone: Tone | number): void {
+  const color = typeof tone === 'number' ? tone : BURST_COLORS[tone];
   const ring = scene.add
     .circle(x, y, 7, color, 0.18)
     .setStrokeStyle(1, color, 0.7)

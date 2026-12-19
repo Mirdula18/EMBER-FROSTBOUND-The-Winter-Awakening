@@ -40,11 +40,18 @@ export function PhaserGame({
     };
   }, [runId, level]);
 
+  const labels: Record<string, string> = {
+    'rescue-trail-v1': 'Frozen North Rescue Trail game',
+    'sleigh-rush-v1': 'Sleigh Rush game',
+    'workshop-siege-v1': 'Workshop Under Siege game',
+    'lost-dispatch-v1': 'The Lost Dispatch game',
+    'gift-frenzy-v1': 'Gift Factory Frenzy game',
+  };
   return (
     <div
       ref={host}
       className="relative mx-auto aspect-video w-full max-w-[960px] overflow-hidden rounded-2xl bg-night-950 shadow-2xl shadow-night-950/60 ring-1 ring-frost-400/20"
-      aria-label={level === 'sleigh-rush-v1' ? 'Sleigh Rush game' : 'Frozen North Rescue Trail game'}
+      aria-label={labels[level] ?? 'Ember Frostbound mini game'}
     />
   );
 }

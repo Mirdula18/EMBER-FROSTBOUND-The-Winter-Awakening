@@ -82,6 +82,22 @@ export const MOCK_CONFIG: GameConfig = {
         repeat: { xp: 12, crystalMultiplier: 0, crystalDivisor: 1, resources: { guildTokens: 2 } },
         score: { perCrystal: 150, perSupply: 200, parSeconds: 90, perSecondUnderPar: 6 },
       },
+      // DECISION: mirrors backend/src/domain/game_config.py MISSION_REWARDS for the three new mini games.
+      'workshop-siege': {
+        firstClear: { xp: 45, crystalMultiplier: 0, crystalDivisor: 1, resources: { timber: 3, warmstone: 1, guildTokens: 4 } },
+        repeat: { xp: 12, crystalMultiplier: 0, crystalDivisor: 1, resources: { guildTokens: 2 } },
+        score: { perCrystal: 100, perSupply: 250, parSeconds: 100, perSecondUnderPar: 5 },
+      },
+      'lost-dispatch': {
+        firstClear: { xp: 45, crystalMultiplier: 1, crystalDivisor: 2, resources: { guildTokens: 5 } },
+        repeat: { xp: 12, crystalMultiplier: 1, crystalDivisor: 3, resources: { guildTokens: 1 } },
+        score: { perCrystal: 80, perSupply: 350, parSeconds: 120, perSecondUnderPar: 4 },
+      },
+      'gift-frenzy': {
+        firstClear: { xp: 45, crystalMultiplier: 0, crystalDivisor: 1, resources: { timber: 2, guildTokens: 6 } },
+        repeat: { xp: 12, crystalMultiplier: 0, crystalDivisor: 1, resources: { guildTokens: 2 } },
+        score: { perCrystal: 90, perSupply: 300, parSeconds: 100, perSecondUnderPar: 5 },
+      },
     },
   },
   levels: [0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700],
@@ -127,9 +143,9 @@ export const MOCK_CONFIG: GameConfig = {
   missions: [
     { id: 'rescue-trail', title: 'Frozen North Rescue Trail', genre: 'Platformer / adventure', region: 'frostwood', playable: true, recommendedLevel: 1, pitch: 'Cross the frozen forest and ice caves to rescue a stranded creature.', rewardTypes: ['crystal', 'warmstone', 'guildTokens', 'creature'], level: 'rescue-trail-v1', unlock: { kind: 'activity', count: 1, label: 'Log any activity to open Frostwood Forest.' }, creature: 'snowfox' },
     { id: 'sleigh-rush', title: 'Sleigh Rush', genre: 'Frost trail sprint', region: 'blizzard-peaks', playable: true, recommendedLevel: 1, pitch: 'Carry emergency supplies across Blizzard Peaks after the first rescue opens the pass.', rewardTypes: ['timber', 'guildTokens'], level: 'sleigh-rush-v1', unlock: { kind: 'mission', id: 'rescue-trail', clears: 1, label: 'Clear the Rescue Trail to open Blizzard Peaks.' }, creature: null },
-    { id: 'workshop-siege', title: 'Workshop Under Siege', genre: 'Tower defense', region: 'emberforge', playable: false, recommendedLevel: 1, pitch: 'Protect the toy workshop from rogue wind-up toys.', rewardTypes: ['timber'] },
-    { id: 'lost-dispatch', title: 'The Lost Dispatch', genre: 'Puzzle / escape room', region: 'emberforge', playable: false, recommendedLevel: 1, pitch: 'Decode clues to restore the winter dispatch system.', rewardTypes: [] },
-    { id: 'gift-frenzy', title: 'Gift Factory Frenzy', genre: 'Time management', region: 'emberforge', playable: false, recommendedLevel: 1, pitch: 'Sort, wrap, and load gifts before the festival sleigh leaves.', rewardTypes: ['guildTokens'] },
+    { id: 'workshop-siege', title: 'Workshop Under Siege', genre: 'Tower defense', region: 'emberforge', playable: true, recommendedLevel: 2, pitch: 'Protect the toy workshop from rogue wind-up toys before they reach the door.', rewardTypes: ['timber', 'warmstone', 'guildTokens'], level: 'workshop-siege-v1', unlock: { kind: 'mission', id: 'sleigh-rush', clears: 1, label: 'Clear Sleigh Rush to defend the workshop.' }, creature: null },
+    { id: 'lost-dispatch', title: 'The Lost Dispatch', genre: 'Puzzle / escape room', region: 'emberforge', playable: true, recommendedLevel: 2, pitch: 'Decode the frozen signal and recover the lost winter dispatch.', rewardTypes: ['crystal', 'guildTokens'], level: 'lost-dispatch-v1', unlock: { kind: 'mission', id: 'workshop-siege', clears: 1, label: 'Defend the workshop to uncover the lost dispatch.' }, creature: null },
+    { id: 'gift-frenzy', title: 'Gift Factory Frenzy', genre: 'Time management', region: 'emberforge', playable: true, recommendedLevel: 2, pitch: 'Sort, wrap, and load gifts before the festival sleigh leaves.', rewardTypes: ['timber', 'guildTokens'], level: 'gift-frenzy-v1', unlock: { kind: 'mission', id: 'lost-dispatch', clears: 1, label: 'Recover the dispatch to open the gift factory.' }, creature: null },
   ],
   regions: [
     { id: 'emberforge', name: 'Emberforge Village', theme: 'Abandoned settlement, cabins, workshop', lore: "Cold hearths wait for a Guardian's return.", comingSoon: false },
@@ -280,6 +296,10 @@ function nextGoal(state: MockState): string {
       ? 'You have enough timber to repair the cabin!'
       : `Gather ${missing} more timber to repair the cabin.`;
   }
+  if ((state.missionClearsById['sleigh-rush'] ?? 0) === 0) return 'The Blizzard Peaks supply pass is open. Ride Sleigh Rush to carry supplies home.';
+  if ((state.missionClearsById['workshop-siege'] ?? 0) === 0) return 'Rogue toys are rattling the workshop. Defend it to keep Emberforge safe.';
+  if ((state.missionClearsById['lost-dispatch'] ?? 0) === 0) return 'A frozen signal is flickering in Emberforge. Solve the Lost Dispatch.';
+  if ((state.missionClearsById['gift-frenzy'] ?? 0) === 0) return 'The festival sleigh is almost ready. Help in the Gift Factory Frenzy.';
   for (const config of MOCK_CONFIG.structures) {
     const stage = state.structures[config.id];
     if (stage >= 2) continue;
@@ -353,18 +373,18 @@ function snapshot(state: MockState): PlayerSnapshot {
         : 0,
     })),
     regions: MOCK_CONFIG.regions.map((config) => {
-      const regionMission = MOCK_CONFIG.missions.find((item) => item.region === config.id);
-      const status = regionMission ? missionStatus(regionMission, state) : null;
+      // DECISION: a region opens when any mission in it opens, so later missions cannot lock earlier ones.
+      const regionMissions = MOCK_CONFIG.missions.filter((item) => item.region === config.id);
+      const allLocked = regionMissions.length > 0
+        && regionMissions.every((item) => missionStatus(item, state) === 'LOCKED');
       return {
         regionId: config.id,
-        status: status === 'LOCKED'
+        status: allLocked
           ? 'LOCKED'
-          : status === 'AVAILABLE' || status === 'COMPLETED'
-            ? 'AVAILABLE'
-            : config.comingSoon
-              ? 'COMING_SOON'
-              : 'AVAILABLE',
-        lockedReason: status === 'LOCKED' ? regionMission?.unlock?.label ?? null : null,
+          : regionMissions.length === 0 && config.comingSoon
+            ? 'COMING_SOON'
+            : 'AVAILABLE',
+        lockedReason: allLocked ? regionMissions[0]?.unlock?.label ?? null : null,
       };
     }),
     achievements: [

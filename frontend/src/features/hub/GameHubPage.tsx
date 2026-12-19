@@ -13,24 +13,38 @@ import { useGameConfig, useSnapshot } from '../../lib/queries';
 const GENRE_ICONS: Record<string, LucideIcon> = {
   'Platformer / adventure': Gamepad2,
   'Arcade runner': Zap,
+  'Frost trail sprint': Zap,
   'Tower defense': Castle,
   'Puzzle / escape room': Puzzle,
   'Time management': Clock,
+};
+
+const TAGLINES: Record<string, string> = {
+  'rescue-trail': 'Forgiving platformer · no lives to lose',
+  'sleigh-rush': 'Forgiving ridge sprint · no lives to lose',
+  'workshop-siege': 'Forgiving tower defence · no lives to lose',
+  'lost-dispatch': 'Forgiving signal puzzle · no lives to lose',
+  'gift-frenzy': 'Forgiving sorting sprint · no lives to lose',
 };
 
 export function GameHubPage() {
   const navigate = useNavigate();
   const config = useGameConfig();
   const snapshot = useSnapshot();
+  const missionStates = snapshot.data?.missions ?? [];
+  const readyCount = missionStates.length
+    ? missionStates.filter((item) => item.status === 'AVAILABLE' || item.status === 'COMPLETED').length
+    : config.data?.missions.filter((item) => item.playable).length ?? 0;
+  const lockedCount = missionStates.filter((item) => item.status === 'LOCKED').length;
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Adventures"
         title="Winter game hub"
-        description="Five stories are written. Two adventures are ready to explore right now."
+        description="Five stories are written. Each adventure opens the next, at your own pace."
         className="text-glow"
-        actions={<Badge tone="ember" className="rise-in"><Sparkles size={13} aria-hidden="true" /> 2 playable · 3 coming soon</Badge>}
+        actions={<Badge tone="ember" className="rise-in"><Sparkles size={13} aria-hidden="true" /> {readyCount} ready · {lockedCount} to unlock</Badge>}
       />
 
       <div className="grid gap-5 md:grid-cols-2">
@@ -94,7 +108,7 @@ export function GameHubPage() {
                     {cleared ? 'Play again' : 'Open trail'}
                   </Button>
                   <span className="text-xs text-frost-100/55">
-                    {mission.id === 'sleigh-rush' ? 'Forgiving ridge sprint · no lives to lose' : 'Forgiving platformer · no lives to lose'}
+                    {TAGLINES[mission.id] ?? 'Forgiving adventure · no lives to lose'}
                   </span>
                 </div>
               )}

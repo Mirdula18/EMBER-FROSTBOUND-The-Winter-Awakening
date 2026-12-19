@@ -91,6 +91,45 @@ def test_first_rescue_clear_unlocks_sleigh_rush() -> None:
     assert region["status"] == "AVAILABLE"
 
 
+def _mission_clear(mission_id: str) -> dict:
+    return {
+        "SK": f"MISSION#{mission_id}",
+        "type": "MISSION",
+        "missionId": mission_id,
+        "clears": 1,
+        "bestScore": 100,
+    }
+
+
+def test_new_missions_unlock_one_after_another() -> None:
+    chain = ["sleigh-rush", "workshop-siege", "lost-dispatch", "gift-frenzy"]
+    cleared = [_mission_clear("rescue-trail")]
+    for index, mission_id in enumerate(chain):
+        snap = build([_profile(), _inventory(), *cleared], now=NOW)
+        statuses = {item["missionId"]: item["status"] for item in snap["missions"]}
+        assert statuses[mission_id] == "AVAILABLE"
+        if index + 1 < len(chain):
+            assert statuses[chain[index + 1]] == "LOCKED"
+        cleared.append(_mission_clear(mission_id))
+    snap = build([_profile(), _inventory(), *cleared], now=NOW)
+    assert all(item["status"] == "COMPLETED" for item in snap["missions"])
+
+
+def test_emberforge_opens_with_first_playable_mission() -> None:
+    items = [
+        _profile(),
+        _inventory(),
+        _mission_clear("rescue-trail"),
+        _mission_clear("sleigh-rush"),
+    ]
+    snap = build(items, now=NOW)
+    region = next(item for item in snap["regions"] if item["regionId"] == "emberforge")
+    assert region["status"] == "AVAILABLE"
+    statuses = {item["missionId"]: item["status"] for item in snap["missions"]}
+    assert statuses["workshop-siege"] == "AVAILABLE"
+    assert statuses["gift-frenzy"] == "LOCKED"
+
+
 def test_cabin_can_be_restored_with_six_timber() -> None:
     snap = build([_profile(), _inventory()], now=NOW)
     cabin = next(item for item in snap["structures"] if item["structureId"] == "cabin")

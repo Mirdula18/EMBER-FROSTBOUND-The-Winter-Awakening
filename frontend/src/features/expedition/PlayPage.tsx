@@ -19,6 +19,7 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { IconTile } from '../../components/IconTile';
 import { PageHeader } from '../../components/PageHeader';
+import { isGameMuted } from '../../game/audio';
 import { EventBus } from '../../game/EventBus';
 import type { RunStats } from '../../game/types';
 import { Api } from '../../lib/api';
@@ -43,12 +44,45 @@ export function PlayPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastStats, setLastStats] = useState<RunStats | null>(null);
   const [paused, setPaused] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(isGameMuted);
   const claimedRef = useRef(false);
   const mission = config.data?.missions.find((item) => item.id === missionId);
-  const isSleighRush = missionId === 'sleigh-rush';
   const missionState = snapshot.data?.missions.find((item) => item.missionId === missionId);
   const regionState = snapshot.data?.regions.find((item) => item.regionId === mission?.region);
+  const eyebrow = mission?.region === 'blizzard-peaks' ? 'Blizzard Peaks' : mission?.region === 'emberforge' ? 'Emberforge Village' : 'Frozen North';
+  const sceneCopy: Record<string, { waitingTitle: string; waitingDesc: string; start: string; objective: string }> = {
+    'rescue-trail': {
+      waitingTitle: 'A friend is waiting at the summit',
+      waitingDesc: 'Move with Left/Right or A/D, jump with Space, and collect what you find. Falling simply brings you back to the last flag.',
+      start: 'Start trail',
+      objective: 'Collect 12 crystals and 3 supplies. The Snowfox is at the end.',
+    },
+    'sleigh-rush': {
+      waitingTitle: 'The supply pass is waiting',
+      waitingDesc: 'The sleigh runs on its own. Jump with Space, brake with Left, burst with Right, and carry every supply crate to the finish.',
+      start: 'Start sprint',
+      objective: 'Collect crystals and 3 supply crates. The waiting sleigh marks the finish.',
+    },
+    'workshop-siege': {
+      waitingTitle: 'The workshop needs defending',
+      waitingDesc: 'Click a lane to place a snow sentry (up to 5). Sentries throw snowballs automatically. Keep the workshop door safe for 3 waves.',
+      start: 'Defend workshop',
+      objective: 'Place sentries, stop the toy rush, and protect the workshop door.',
+    },
+    'lost-dispatch': {
+      waitingTitle: 'A frozen signal is flickering',
+      waitingDesc: 'Watch the rune sequence, then repeat it. Three mistakes end the attempt, but you can always try again.',
+      start: 'Decode signal',
+      objective: 'Match 5 rune signals to restore the lost dispatch.',
+    },
+    'gift-frenzy': {
+      waitingTitle: 'The gift line is backing up',
+      waitingDesc: 'Drag each gift to the matching bin before it falls. Miss 5 gifts and the sleigh leaves, but you can retry.',
+      start: 'Start sorting',
+      objective: 'Deliver 12 gifts to the matching bins before 5 misses.',
+    },
+  };
+  const copy = sceneCopy[missionId] ?? sceneCopy['rescue-trail'];
   const locked = Boolean(
     mission && (!mission.playable
       || missionState?.status === 'LOCKED'
@@ -124,8 +158,8 @@ export function PlayPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        eyebrow={isSleighRush ? 'Blizzard Peaks' : 'Frozen North'}
-        title={isSleighRush ? 'Sleigh Rush' : 'Rescue Trail'}
+        eyebrow={eyebrow}
+        title={mission?.title ?? 'Expedition'}
         actions={
           activeRun ? (
             <Badge tone="aurora">
@@ -144,10 +178,8 @@ export function PlayPage() {
           <div className="relative">
             <EmptyState
               icon={<MountainSnow size={40} strokeWidth={1.5} />}
-              title={isSleighRush ? 'The supply pass is waiting' : 'A friend is waiting at the summit'}
-              description={isSleighRush
-                ? 'The sleigh runs on its own. Jump with Space, brake with ←, burst with →, and carry every supply crate to the finish.'
-                : 'Move with ← / → or A / D, jump with Space, and collect what you find. Falling simply brings you back to the last flag.'}
+              title={copy.waitingTitle}
+              description={copy.waitingDesc}
               action={
                 <Button
                   className="px-6 py-3 text-base"
@@ -155,7 +187,7 @@ export function PlayPage() {
                   onClick={() => start.mutate(missionId as MissionId)}
                 >
                   <Play size={18} aria-hidden="true" />
-                  {start.isPending ? 'Preparing trail…' : isSleighRush ? 'Start sprint' : 'Start trail'}
+                  {start.isPending ? 'Preparing trail…' : copy.start}
                 </Button>
               }
             />
@@ -170,9 +202,7 @@ export function PlayPage() {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
             <p className="flex items-center gap-2 text-xs text-frost-100/55">
               <Crown size={14} className="shrink-0 text-ember-300" aria-hidden="true" />
-              {isSleighRush
-                ? 'Collect 12 crystals and 3 supply crates. The waiting sleigh marks the finish.'
-                : 'Collect 12 crystals and 3 supplies. The Snowfox is at the end.'}
+              {copy.objective}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="secondary" onClick={togglePause} aria-label={paused ? 'Resume trail' : 'Pause trail'}>

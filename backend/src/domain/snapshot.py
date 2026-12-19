@@ -60,13 +60,13 @@ def _structure_state(
 def _next_goal(
     *,
     activity_count: int,
-    clears: int,
+    mission_clears: dict[str, int],
     inventory: dict[str, int],
     structures: list[dict[str, Any]],
 ) -> str:
     if activity_count == 0:
         return "Log any activity to thaw the Frostwood trail."
-    if clears == 0:
+    if mission_clears.get("rescue-trail", 0) == 0:
         return "A creature is stranded on the Frozen North trail. Ready to help?"
 
     by_id = {item["structureId"]: item for item in structures}
@@ -76,6 +76,15 @@ def _next_goal(
             return "You have enough timber to repair the cabin!"
         missing = max(0, (cabin["nextCost"] or {}).get("timber", 0) - inventory.get("timber", 0))
         return f"Gather {missing} more timber to repair the cabin."
+
+    if mission_clears.get("sleigh-rush", 0) == 0:
+        return "The Blizzard Peaks supply pass is open. Ride Sleigh Rush to carry supplies home."
+    if mission_clears.get("workshop-siege", 0) == 0:
+        return "Rogue toys are rattling the workshop. Defend it to keep Emberforge safe."
+    if mission_clears.get("lost-dispatch", 0) == 0:
+        return "A frozen signal is flickering in Emberforge. Solve the Lost Dispatch."
+    if mission_clears.get("gift-frenzy", 0) == 0:
+        return "The festival sleigh is almost ready. Help in the Gift Factory Frenzy."
 
     for structure in structures:
         if structure["stage"] >= 2 or structure["locked"]:
@@ -191,20 +200,21 @@ def build(
             }
         )
 
-    mission_by_region = {item["region"]: item for item in C.MISSIONS}
+    missions_by_region: dict[str, list[dict[str, Any]]] = {}
+    for config in C.MISSIONS:
+        missions_by_region.setdefault(config["region"], []).append(config)
     state_by_mission = {item["missionId"]: item for item in missions}
     regions = []
     for config in C.REGIONS:
-        if config["id"] == "emberforge":
+        region_missions = missions_by_region.get(config["id"], [])
+        # DECISION: a region opens when any mission in it opens, so later missions cannot lock earlier ones.
+        if region_missions and all(
+            state_by_mission[item["id"]]["status"] == "LOCKED" for item in region_missions
+        ):
+            status = "LOCKED"
+            reason = region_missions[0]["unlock"]["label"]
+        elif region_missions or not config["comingSoon"]:
             status, reason = "AVAILABLE", None
-        elif config["id"] in mission_by_region:
-            mission_config = mission_by_region[config["id"]]
-            mission_state = state_by_mission[mission_config["id"]]
-            if mission_state["status"] == "LOCKED":
-                status = "LOCKED"
-                reason = mission_config["unlock"]["label"]
-            else:
-                status, reason = "AVAILABLE", None
         else:
             status, reason = "COMING_SOON", None
         regions.append(
@@ -239,6 +249,7 @@ def build(
         "lastSeenAt": profile_raw.get("lastSeenAt", iso(now)),
     }
 
+    mission_clears = {item["missionId"]: int(item["clears"]) for item in missions}
     return {
         "profile": profile,
         "inventory": inventory,
@@ -256,7 +267,7 @@ def build(
         },
         "nextGoal": _next_goal(
             activity_count=activity_count,
-            clears=clears,
+            mission_clears=mission_clears,
             inventory=inventory,
             structures=structures,
         ),

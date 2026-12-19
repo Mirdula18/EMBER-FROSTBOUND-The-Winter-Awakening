@@ -103,3 +103,24 @@ def test_sleigh_rush_rewards_resources_instead_of_crystals() -> None:
         "resources": {"timber": 4, "guildTokens": 8},
         "creature": None,
     }
+
+
+def test_new_missions_use_their_own_score_profiles() -> None:
+    assert mission_score(8, 1, 70, "workshop-siege") == 1200
+    assert mission_score(8, 1, 70, "lost-dispatch") == 1190
+    assert mission_score(8, 1, 70, "gift-frenzy") == 1170
+
+
+def test_new_mission_first_clear_rewards_stay_within_existing_resources() -> None:
+    expected = {
+        "workshop-siege": {"xp": 45, "resources": {"timber": 3, "warmstone": 1, "guildTokens": 4}},
+        "lost-dispatch": {"xp": 45, "resources": {"guildTokens": 5, "crystal": 5}},
+        "gift-frenzy": {"xp": 45, "resources": {"timber": 2, "guildTokens": 6}},
+    }
+    for mission_id, wanted in expected.items():
+        reward = mission_reward(
+            first_clear=True, crystals=10, repeats_left_today=3, mission_id=mission_id
+        )
+        assert reward["xp"] == wanted["xp"]
+        assert reward["resources"] == wanted["resources"]
+        assert reward["creature"] is None
